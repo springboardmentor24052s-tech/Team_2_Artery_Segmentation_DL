@@ -7,13 +7,25 @@ from enum import Enum
 from pathlib import Path
 from typing import Dict, Optional, Tuple, Union
 
-import cv2
-import numpy as np
-import torch
-import torch.nn as nn
+# Conditional import of ML dependencies based on ML_ENABLED env var
+# When ML_ENABLED=false, torch/cv2/numpy are not imported to reduce memory usage
+ML_ENABLED = os.environ.get("ML_ENABLED", "true").lower() == "true"
 
-from app.ml.attention_unet import AttentionUNet
-from app.ml.unet import UNet
+if ML_ENABLED:
+    import cv2
+    import numpy as np
+    import torch
+    import torch.nn as nn
+
+    from app.ml.attention_unet import AttentionUNet
+    from app.ml.unet import UNet
+else:
+    cv2 = None
+    np = None
+    torch = None
+    nn = None
+    AttentionUNet = None
+    UNet = None
 
 logger = logging.getLogger("inference_service")
 
@@ -55,14 +67,17 @@ class InferenceService:
         if checkpoint_dir is None:
             # Default to AIML_testing/outputs/models relative to the repository root
             repo_root = Path(__file__).resolve().parent.parent.parent.parent
-            self.checkpoint_dir = repo_root / "AIML_testing" / "outputs" / "models"
+            self.checkpoint_dir = Path(repo_root) / "AIML_testing" / "outputs" / "models"
         else:
             self.checkpoint_dir = Path(checkpoint_dir)
 
-        if device is None:
-            self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        if ML_ENABLED:
+            if device is None:
+                self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+            else:
+                self.device = torch.device(device)
         else:
-            self.device = torch.device(device)
+            self.device = None
 
         self._models: Dict[str, nn.Module] = {}
         self._lock = threading.Lock()
@@ -79,8 +94,13 @@ class InferenceService:
     def load_models(self) -> None:
         """
         Loads all model checkpoints into memory.
-        Called explicitly when needed; models are also loaded lazily on first use via get_model().
+        Supports unet and attention_unet checkpoints.
         """
+        if not ML_ENABLED:
+            logger.info("ML inference is disabled. Skipping model loading.")
+            self._is_loaded = False
+            return
+
         logger.info(f"Loading inference models using device: {self.device}")
         logger.info(f"Checkpoint directory: {self.checkpoint_dir}")
 
@@ -130,6 +150,11 @@ class InferenceService:
 
     def get_model(self, model_type: Union[str, SegmentationModelType]) -> nn.Module:
         key = model_type.value if isinstance(model_type, SegmentationModelType) else str(model_type).lower()
+        if not ML_ENABLED:
+            raise RuntimeError(
+                "ML inference is disabled in this deployment. "
+                "Set ML_ENABLED=true to enable model loading."
+            )
         if key not in self._models:
             with self._lock:
                 # Double-check after acquiring lock

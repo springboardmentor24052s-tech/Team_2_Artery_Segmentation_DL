@@ -37,9 +37,20 @@ class Settings(BaseSettings):
 
     # Environment
     ENVIRONMENT: str = Field(default="development")
+    ML_ENABLED: bool = Field(default=True)
 
     # CORS
     ALLOWED_ORIGINS: Union[List[str], str] = Field(default=["*"])
+
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def normalize_database_url(cls, v: str) -> str:
+        if isinstance(v, str):
+            if v.startswith("postgres://"):
+                return v.replace("postgres://", "postgresql+psycopg://", 1)
+            if v.startswith("postgresql://"):
+                return v.replace("postgresql://", "postgresql+psycopg://", 1)
+        return v
 
     @field_validator("ALLOWED_ORIGINS", mode="before")
     @classmethod

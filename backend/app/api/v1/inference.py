@@ -2,23 +2,26 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse, JSONResponse
 
-from app.api.dependencies import get_current_user
-from app.core.config import settings
-from app.models.user import User
-from app.services.inference_service import (
-    SegmentationModelType,
-    inference_service,
-)
-from app.services.storage_service import storage_service, StorageError
-from app.services.sql_clinical_service import SQLClinicalService
-from app.db.session import get_db
-from sqlalchemy.orm import Session
-from sqlalchemy.exc import OperationalError, ProgrammingError
+import os
 
-from app.schemas.clinical_schemas import (
-    ImageUploadResponse,
-    PersistedInferenceResponse,
-)
+ML_ENABLED = os.environ.get("ML_ENABLED", "true").lower() == "true"
+
+from sqlalchemy.orm import Session
+
+from app.api.dependencies import get_current_user
+from app.db.session import get_db
+from app.models.user import User
+from app.schemas.clinical_schemas import PersistedInferenceResponse, ImageUploadResponse
+
+if ML_ENABLED:
+    from app.services.inference_service import inference_service, SegmentationModelType
+else:
+    inference_service = None  # type: ignore[assignment]
+    class SegmentationModelType:  # type: ignore[no-redef]
+        class UNET:
+            value = "unet"
+        class ATTENTION_UNET:
+            value = "attention_unet"
 
 router = APIRouter(prefix="/inference", tags=["ML Inference"])
 
@@ -45,6 +48,8 @@ def list_available_models(
     current_user: User = Depends(get_current_user),
 ):
     """Return the names of loaded segmentation models."""
+    if not ML_ENABLED:
+        return []
     return list(inference_service._models.keys())
 
 
@@ -68,7 +73,12 @@ def predict_segmentation(
 ):
     """Accept an uploaded angiography image, run segmentation inference,
     and return the binary mask, overlay, and metadata as base64-encoded data.
-    No database persistence or file storage is performed."""
+    """
+    if not ML_ENABLED:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="ML inference is disabled in this deployment.",
+        )
     _validate_image_file(file)
 
     if model_type not in (SegmentationModelType.UNET.value, SegmentationModelType.ATTENTION_UNET.value):
@@ -142,6 +152,12 @@ def upload_and_predict(
     6. Return the persisted result
     """
     _validate_image_file(file)
+
+    if not ML_ENABLED:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="ML inference is disabled in this deployment.",
+        )
 
     if model_type not in (SegmentationModelType.UNET.value, SegmentationModelType.ATTENTION_UNET.value):
         raise HTTPException(

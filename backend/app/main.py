@@ -10,7 +10,6 @@ from app.db.base import Base
 from app.db.session import engine, get_db
 # Import models to ensure they are registered with Base metadata
 import app.models  # noqa: F401
-from app.services.inference_service import inference_service
 
 
 @asynccontextmanager
@@ -22,6 +21,15 @@ async def lifespan(app: FastAPI):
         # In environments where database is not yet ready during some tests or builds,
         # fail gracefully or log safely without printing secrets
         print(f"Database initialization warning: {type(e).__name__}")
+
+    if settings.ML_ENABLED:
+        try:
+            from app.services.inference_service import inference_service
+            inference_service.load_models()
+        except Exception as e:
+            print(f"Inference models initialization warning: {type(e).__name__}: {e}")
+    else:
+        print("ML_ENABLED=false: Skipping PyTorch and model checkpoint loading.")
 
     yield
 
