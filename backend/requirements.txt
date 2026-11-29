@@ -8,3 +8,7 @@ opencv-python
 scikit-learn
 scikit-image
 sqlalchemy
+torch
+scipy
+networkx
+reportlab

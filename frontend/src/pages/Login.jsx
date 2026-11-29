@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, ArrowRight, Info, CheckCircle2, AlertCircle, Sparkles, X } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Mail, Lock, ArrowRight, CheckCircle2, AlertCircle, X } from 'lucide-react';
 import FormInput from '../components/FormInput';
 import Button from '../components/Button';
 import { useAuth } from '../context/AuthContext';
+import { authService } from '../services/authService';
 import { APP_NAME } from '../utils/constants';
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
 
   const [email, setEmail] = useState('');
@@ -19,6 +21,7 @@ export default function Login() {
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotSubmitted, setForgotSubmitted] = useState(false);
+  const [forgotError, setForgotError] = useState('');
 
   // Check if rememberMe email exists
   useEffect(() => {
@@ -39,8 +42,8 @@ export default function Login() {
 
     if (!password) {
       newErrors.password = 'Password is required.';
-    } else if (password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters.';
+    } else if (password.length < 1) {
+      newErrors.password = 'Password is required.';
     }
 
     setErrors(newErrors);
@@ -64,17 +67,20 @@ export default function Login() {
     }
   };
 
-  const handleFillDemo = () => {
-    setEmail('researcher@arteryai.org');
-    setPassword('DemoPass2025!');
-    setErrors({});
-    setServerError('');
-  };
-
-  const handleForgotPasswordSubmit = (e) => {
+  const handleForgotPasswordSubmit = async (e) => {
     e.preventDefault();
+    setForgotError('');
     if (!forgotEmail || !/\S+@\S+\.\S+/.test(forgotEmail)) return;
-    setForgotSubmitted(true);
+
+    try {
+      await authService.requestPasswordReset(forgotEmail);
+      setForgotSubmitted(true);
+    } catch (err) {
+      setForgotError(
+        err.message ||
+        'Password reset is not available in the deployed authentication API.'
+      );
+    }
   };
 
   return (
@@ -92,6 +98,11 @@ export default function Login() {
         <div className="mb-5 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
           <span>{serverError}</span>
+        </div>
+      )}
+      {location.state?.logoutError && (
+        <div className="mb-5 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
+          You were signed out locally, but the server could not confirm token revocation: {location.state.logoutError}
         </div>
       )}
 
@@ -197,8 +208,13 @@ export default function Login() {
             {!forgotSubmitted ? (
               <form onSubmit={handleForgotPasswordSubmit} className="space-y-4">
                 <p className="text-xs text-slate-500">
-                  Enter your registered research email address to simulate receiving password reset instructions.
+                  Password reset availability is controlled by the deployed authentication API.
                 </p>
+                {forgotError && (
+                  <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                    {forgotError}
+                  </div>
+                )}
                 <FormInput
                   label="Email Address"
                   id="forgot-email"

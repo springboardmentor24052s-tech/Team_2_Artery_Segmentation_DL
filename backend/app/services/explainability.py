@@ -7,8 +7,8 @@ import torch
 import torch.nn.functional as F
 
 from app.services.segmentation import (
-    stenosis_model,
-    preprocess_image
+    get_stenosis_model,
+    preprocess_image,
 )
 
 
@@ -29,7 +29,7 @@ def generate_gradcam(image_path, output_dir=None):
         explanation, not a clinical diagnosis.
     """
 
-    model = stenosis_model
+    model = get_stenosis_model()
     target_layer = model.dec2
 
     image, tensor, height, width = preprocess_image(image_path)

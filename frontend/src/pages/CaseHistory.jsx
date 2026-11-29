@@ -217,7 +217,7 @@ const downloadCsvReport = (report, caseId) => {
 
 export default function CaseHistory() {
   const navigate = useNavigate();
-  const { cases, isLoading } = useCases();
+  const { cases, isLoading, error, fetchCases } = useCases();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('All');
@@ -269,6 +269,22 @@ export default function CaseHistory() {
             <span>Case Repository</span>
           </div>
 
+          {error && (
+            <div className="flex items-start justify-between gap-4 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+              <div>
+                <p className="font-semibold">Unable to load research cases</p>
+                <p className="mt-1 text-xs">{error}</p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => fetchCases()}
+              >
+                Retry
+              </Button>
+            </div>
+          )}
+
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
             Research Case History
           </h2>
@@ -299,7 +315,7 @@ export default function CaseHistory() {
 
             <input
               type="text"
-              placeholder="Search by Case ID (e.g. ARC-2025-001), name, or target vessel..."
+              placeholder="Search by numeric case ID, name, or target vessel..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-9 pr-9 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white"

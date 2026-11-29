@@ -1,19 +1,39 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Menu, RotateCcw, User, LogOut, CheckCircle2 } from 'lucide-react';
 import DemoBadge from './DemoBadge';
+import ThemeToggle from './ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 import { useCases } from '../context/CaseContext';
 import { APP_NAME } from '../utils/constants';
 
 export default function Navbar({ onToggleSidebar }) {
+  const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { resetCases } = useCases();
+  const { refreshCases } = useCases();
   const [resetToast, setResetToast] = useState(false);
 
-  const handleReset = () => {
-    resetCases();
-    setResetToast(true);
-    setTimeout(() => setResetToast(false), 3000);
+  const handleReset = async () => {
+    const refreshed = await refreshCases();
+    setResetToast(refreshed);
+    if (refreshed) {
+      window.dispatchEvent(new Event('arteryai:refresh-dashboard'));
+      setTimeout(() => setResetToast(false), 3000);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate('/login', { replace: true });
+    } catch (error) {
+      navigate('/login', {
+        replace: true,
+        state: {
+          logoutError: error.message || 'The server session could not be revoked.',
+        },
+      });
+    }
   };
 
   return (
@@ -42,31 +62,32 @@ export default function Navbar({ onToggleSidebar }) {
         </div>
       </div>
 
-      {/* Right: Demo indicator, reset mock button, user info & actions */}
+      {/* Right: theme, data refresh, and user actions */}
       <div className="flex items-center gap-2 sm:gap-3">
+        <ThemeToggle />
         {/* Reset feedback toast notification */}
         {resetToast && (
           <div className="hidden md:flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 animate-in fade-in">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Mock cases reset to default</span>
+            <span>Cases refreshed</span>
           </div>
         )}
 
-        {/* Reset Mock Data button */}
+        {/* Refresh Cases button */}
         <button
           type="button"
           onClick={handleReset}
-          title="Reset dataset back to benchmark cases"
+          title="Refresh local cases and dashboard statistics"
           className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset Sample Data</span>
+          <span>Refresh Cases</span>
         </button>
 
         {/* Demo Mode Badge */}
         <DemoBadge />
 
-        {/* User Pill / Action */}
+        {/* User Pill / Actions */}
         <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
           <div className="w-8 h-8 rounded-full bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center text-xs font-semibold">
             <User className="w-4 h-4 text-blue-600" />
@@ -79,6 +100,15 @@ export default function Navbar({ onToggleSidebar }) {
               Cardiovascular Research
             </p>
           </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            title="Sign out"
+            aria-label="Sign out"
+            className="p-2 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-rose-50 transition-colors"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
         </div>
       </div>
     </header>

@@ -11,10 +11,12 @@ import React, {
 import { caseService } from '../services/caseService';
 import { uploadService } from '../services/uploadService';
 import { CASE_STATUS } from '../utils/constants';
+import { useAuth } from './AuthContext';
 
 const CaseContext = createContext(null);
 
 export function CaseProvider({ children }) {
+  const { isAuthenticated } = useAuth();
   const [cases, setCases] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -26,16 +28,20 @@ export function CaseProvider({ children }) {
 
       const data = await caseService.getCases(filters);
       setCases(data);
+      return true;
     } catch (err) {
       setError(err.message || 'Failed to fetch research cases');
+      return false;
     } finally {
       setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchCases();
-  }, [fetchCases]);
+    if (isAuthenticated) {
+      fetchCases();
+    }
+  }, [fetchCases, isAuthenticated]);
 
   const createCase = async (caseData) => {
     const newCase = await caseService.createCase(caseData);
@@ -49,10 +55,19 @@ export function CaseProvider({ children }) {
     const updated = await caseService.updateCase(id, updates);
 
     setCases((prev) =>
-      prev.map((c) => (c.id === id ? updated : c))
+      prev.map((c) =>
+        String(c.id) === String(id) ? { ...c, ...updated } : c
+      )
     );
 
     return updated;
+  };
+
+  const deleteCase = async (id) => {
+    await caseService.deleteCase(id);
+    setCases((previous) =>
+      previous.filter((researchCase) => String(researchCase.id) !== String(id))
+    );
   };
 
   // Upload an angiography scan using the selected segmentation model.
@@ -70,19 +85,40 @@ export function CaseProvider({ children }) {
       modelType
     );
 
-    // Refresh cases from storage to stay in sync.
-    const freshCases = await caseService.getCases();
-    setCases(freshCases);
+    setCases((previous) =>
+      previous.map((researchCase) =>
+        String(researchCase.id) === String(caseId)
+          ? {
+              ...researchCase,
+              status: result.caseStatus || researchCase.status,
+              file: result.file,
+              preprocessing: result.preprocessing,
+              segmentation: result.caseSegmentation,
+              geometryResults: result.geometryResults,
+              latestAnalysis: {
+                analysis_id: result.analysis_id,
+                image_id: result.image_id,
+                analysis_status: result.analysis_status,
+                result: {
+                  file: result.file,
+                  preprocessing: result.preprocessing,
+                  caseSegmentation: result.caseSegmentation,
+                  geometryResults: result.geometryResults,
+                },
+              },
+            }
+          : researchCase
+      )
+    );
 
     return result;
   };
 
-  const resetCases = () => {
-    const initial = caseService.resetMockData();
-    setCases(initial);
+  const refreshCases = () => {
+    return fetchCases();
   };
 
-  // Derive statistics from the current mock cases.
+  // Derive statistics from cases returned by the authenticated API.
   const stats = useMemo(() => {
     const total = cases.length;
 
@@ -124,8 +160,9 @@ export function CaseProvider({ children }) {
         fetchCases,
         createCase,
         updateCase,
+        deleteCase,
         uploadCaseScan,
-        resetCases,
+        refreshCases,
       }}
     >
       {children}

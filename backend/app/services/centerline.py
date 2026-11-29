@@ -5,11 +5,22 @@ from skimage.morphology import skeletonize
 
 
 def extract_centerline(mask):
-    if mask is None or mask.size == 0:
+    if mask is None:
         raise ValueError("Input mask is empty.")
 
-    if len(mask.shape) == 3:
+    mask = np.asarray(mask)
+    if mask.size == 0:
+        raise ValueError("Input mask is empty.")
+
+    if mask.ndim == 3:
+        if mask.shape[2] != 3:
+            raise ValueError("Input mask must have one or three channels.")
         mask = cv2.cvtColor(mask, cv2.COLOR_BGR2GRAY)
+    elif mask.ndim != 2:
+        raise ValueError("Input mask must be a two-dimensional image.")
+
+    if not np.isfinite(mask).all():
+        raise ValueError("Input mask contains invalid values.")
 
     binary = mask > 0
 

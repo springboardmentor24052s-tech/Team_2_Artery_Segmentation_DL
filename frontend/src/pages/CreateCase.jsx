@@ -4,24 +4,18 @@ import {
   FolderPlus,
   ArrowLeft,
   Save,
-  Info,
   CheckCircle2,
   AlertCircle,
   FileText,
-  Activity,
-  Heart,
 } from 'lucide-react';
 import FormInput from '../components/FormInput';
 import Button from '../components/Button';
 import { useCases } from '../context/CaseContext';
 import { IMAGE_MODALITIES, TARGET_REGIONS } from '../utils/constants';
-import { generateSyntheticCaseId } from '../utils/formatters';
 
 export default function CreateCase() {
   const navigate = useNavigate();
-  const { cases, createCase } = useCases();
-
-  const proposedCaseId = generateSyntheticCaseId(cases);
+  const { createCase } = useCases();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -128,9 +122,9 @@ export default function CreateCase() {
         <div className="mb-6 p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs text-slate-700">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-slate-600">Assigned Study Identifier:</span>
-            <span className="font-mono font-bold text-blue-700 bg-white px-2.5 py-1 rounded border border-slate-200">{proposedCaseId}</span>
+            <span className="font-mono font-bold text-blue-700 bg-white px-2.5 py-1 rounded border border-slate-200">Assigned by server</span>
           </div>
-          <span className="text-[11px] text-slate-400 hidden sm:inline">ARCADE Study Sequence</span>
+          <span className="text-[11px] text-slate-400 hidden sm:inline">Numeric case ID returned after creation</span>
         </div>
 
         {successMessage && (
@@ -149,6 +143,10 @@ export default function CreateCase() {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-5">
+          <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">
+            Case details are stored in the local database and remain available after restarting the application.
+          </p>
+
           <FormInput
             label="Case Study Name / Identifier"
             id="case-name"

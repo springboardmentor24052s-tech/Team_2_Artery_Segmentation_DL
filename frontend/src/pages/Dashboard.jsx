@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   FolderPlus,
@@ -19,6 +19,7 @@ import {
   ChartColumn,
   ShieldAlert,
   CircleDot,
+  Target,
 } from 'lucide-react';
 
 import Button from '../components/Button';
@@ -28,6 +29,7 @@ import LoadingState from '../components/LoadingState';
 
 import { useCases } from '../context/CaseContext';
 import { useAuth } from '../context/AuthContext';
+import { dashboardService } from '../services/dashboardService';
 import { formatDateShort } from '../utils/formatters';
 import { PROJECT_TITLE, DATASET_NAME } from '../utils/constants';
 
@@ -129,6 +131,75 @@ function StatusDistribution({ label, count, total, color }) {
   );
 }
 
+function AnalysisActivityChart({ series }) {
+  const maximum = Math.max(
+    1,
+    ...series.map(
+      (day) => day.completed + day.processing + day.failed
+    )
+  );
+  const hasActivity = series.some(
+    (day) => day.completed + day.processing + day.failed > 0
+  );
+
+  if (!hasActivity) {
+    return (
+      <p className="py-8 text-center text-sm text-slate-500">
+        No analyses were recorded in the last seven days.
+      </p>
+    );
+  }
+
+  return (
+    <div>
+      <p className="mb-2 text-xs text-slate-500">Analyses per UTC day</p>
+      <div
+        role="img"
+        aria-label="Seven-day analysis activity, grouped by saved analysis status"
+        className="flex h-40 items-end justify-around gap-2 border-b border-l border-slate-200 px-2"
+      >
+        {series.map((day) => {
+          const total = day.completed + day.processing + day.failed;
+          const height = (value) => `${(value / maximum) * 100}%`;
+          return (
+            <div
+              key={day.date}
+              title={`${day.date} UTC: ${day.completed} completed, ${day.processing} processing, ${day.failed} failed`}
+              className="flex h-full min-w-0 flex-1 flex-col items-center justify-end"
+            >
+              <span className="mb-1 text-[10px] tabular-nums text-slate-500">
+                {total}
+              </span>
+              <div className="flex w-full max-w-8 flex-1 flex-col justify-end overflow-hidden rounded-t">
+                <div
+                  className="w-full bg-rose-500"
+                  style={{ height: height(day.failed) }}
+                />
+                <div
+                  className="w-full bg-violet-500"
+                  style={{ height: height(day.processing) }}
+                />
+                <div
+                  className="w-full bg-emerald-500"
+                  style={{ height: height(day.completed) }}
+                />
+              </div>
+              <span className="mt-1 text-[10px] text-slate-500">
+                {day.date.slice(5)}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-600">
+        <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-emerald-500" />Completed</span>
+        <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-violet-500" />Processing</span>
+        <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-rose-500" />Failed</span>
+      </div>
+    </div>
+  );
+}
+
 // ============================================================
 // MAIN DASHBOARD
 // ============================================================
@@ -136,118 +207,90 @@ function StatusDistribution({ label, count, total, color }) {
 export default function Dashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { cases, stats, isLoading } = useCases();
+  const { cases, isLoading: casesLoading, error, fetchCases } = useCases();
+  const [summary, setSummary] = useState(null);
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [summaryError, setSummaryError] = useState(null);
 
-  // ==========================================================
-  // DYNAMIC RESEARCH ANALYTICS
-  // ==========================================================
+  const fetchSummary = useCallback(async () => {
+    setSummaryLoading(true);
+    setSummaryError(null);
+    try {
+      setSummary(await dashboardService.getSummary());
+    } catch (requestError) {
+      setSummaryError(
+        requestError.message || 'Failed to load dashboard statistics.'
+      );
+    } finally {
+      setSummaryLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    dashboardService
+      .getSummary()
+      .then((data) => {
+        if (active) {
+          setSummary(data);
+          setSummaryError(null);
+        }
+      })
+      .catch((requestError) => {
+        if (active) {
+          setSummaryError(
+            requestError.message || 'Failed to load dashboard statistics.'
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setSummaryLoading(false);
+      });
+
+    window.addEventListener('arteryai:refresh-dashboard', fetchSummary);
+    return () => {
+      active = false;
+      window.removeEventListener('arteryai:refresh-dashboard', fetchSummary);
+    };
+  }, [fetchSummary]);
 
   const analytics = useMemo(() => {
-    const safeCases = Array.isArray(cases) ? cases : [];
-
-    // Cases with actual segmentation records
-    const segmentationCases = safeCases.filter(
-      (c) => Boolean(c.segmentation?.imageId)
-    );
-
-    // Successful geometry reports
-    const geometryCases = safeCases.filter(
-      (c) => c.segmentation?.geometryAnalysis?.success === true
-    );
-
-    // Model usage
-    const syntaxCount = safeCases.filter(
-      (c) => c.segmentation?.modelType === 'syntax'
-    ).length;
-
-    const stenosisCount = safeCases.filter(
-      (c) => c.segmentation?.modelType === 'stenosis'
-    ).length;
-
-    const combinedCount = safeCases.filter(
-      (c) => c.segmentation?.modelType === 'combined'
-    ).length;
-
-    // Geometry statistics
-    const branchesExtracted = geometryCases.reduce(
-      (total, c) =>
-        total +
-        (Number(c.segmentation?.geometryAnalysis?.branchesExtracted) || 0),
-      0
-    );
-
-    const branchesEvaluated = geometryCases.reduce(
-      (total, c) =>
-        total +
-        (Number(c.segmentation?.geometryAnalysis?.branchesEvaluated) || 0),
-      0
-    );
-
-    const experimentalReports = geometryCases.filter(
-      (c) =>
-        c.segmentation?.geometryAnalysis?.experimental === true
-    ).length;
-
-    // Stenosis and combined model usage
-    const stenosisAnalysisCases = stenosisCount + combinedCount;
-
-    // Case status distribution
-    const uploaded = safeCases.filter(
-      (c) => c.status === 'Uploaded'
-    ).length;
-
-    const created = safeCases.filter(
-      (c) => c.status === 'Created'
-    ).length;
-
-    const awaitingUpload = safeCases.filter(
-      (c) => c.status === 'Awaiting Upload'
-    ).length;
-
-    const processing = safeCases.filter(
-      (c) => c.status === 'Processing'
-    ).length;
-
-    const completed = safeCases.filter(
-      (c) => c.status === 'Completed'
-    ).length;
-
-    const failed = safeCases.filter(
-      (c) => c.status === 'Failed'
-    ).length;
-
+    const data = summary || {};
+    const workflow = data.workflow_distribution || {};
+    const candidateSummary = data.candidate_summary || {};
     return {
-      total: safeCases.length,
-      segmentationCount: segmentationCases.length,
-      geometryCount: geometryCases.length,
-
-      syntaxCount,
-      stenosisCount,
-      combinedCount,
-
-      branchesExtracted,
-      branchesEvaluated,
-      experimentalReports,
-
-      stenosisAnalysisCases,
-
-      uploaded,
-      created,
-      awaitingUpload,
-      processing,
-      completed,
-      failed,
+      total: data.total_cases || 0,
+      totalScans: data.total_scans || 0,
+      totalAnalyses: data.total_analyses || 0,
+      segmentationCount: data.segmented_analyses || 0,
+      geometryCount: data.geometry_analyses || 0,
+      syntaxCount: workflow.syntax || 0,
+      stenosisCount: workflow.stenosis || 0,
+      combinedCount: workflow.combined || 0,
+      otherWorkflowCount: workflow.other || 0,
+      branchesExtracted: data.branches_extracted || 0,
+      branchesEvaluated: data.branches_evaluated || 0,
+      experimentalReports: data.experimental_geometry_reports || 0,
+      stenosisAnalysisCases:
+        (workflow.stenosis || 0) + (workflow.combined || 0),
+      processing: data.processing_analyses || 0,
+      completed: data.completed_analyses || 0,
+      failed: data.failed_analyses || 0,
+      candidateTotal: candidateSummary.candidate_total || 0,
+      casesWithCandidates: candidateSummary.cases_with_candidates || 0,
+      casesWithoutCandidates: candidateSummary.cases_without_candidates || 0,
+      availableModelCount: Object.values(data.available_models || {}).filter(Boolean).length,
+      activity: Array.isArray(data.activity_by_day) ? data.activity_by_day : [],
+      recentAnalyses: Array.isArray(data.recent_analyses)
+        ? data.recent_analyses
+        : [],
     };
-  }, [cases]);
+  }, [summary]);
 
   // Latest five research cases
-  const recentCases = cases.slice(0, 5);
+  const recentCases = Array.isArray(cases) ? cases.slice(0, 5) : [];
 
-  const processedPercentage = analytics.total > 0
-    ? Math.round(
-        (analytics.segmentationCount / analytics.total) * 100
-      )
-    : 0;
+  const isLoading = casesLoading || summaryLoading;
 
   // ==========================================================
   // DASHBOARD UI
@@ -255,6 +298,37 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
+
+      {error && (
+        <div className="flex items-start justify-between gap-4 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+          <div>
+            <p className="font-semibold">Unable to load research cases</p>
+            <p className="mt-1 text-xs">{error}</p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              fetchCases();
+              fetchSummary();
+            }}
+          >
+            Retry
+          </Button>
+        </div>
+      )}
+
+      {summaryError && (
+        <div className="flex items-start justify-between gap-4 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+          <div>
+            <p className="font-semibold">Dashboard statistics unavailable</p>
+            <p className="mt-1 text-xs">{summaryError}</p>
+          </div>
+          <Button variant="outline" size="sm" onClick={fetchSummary}>
+            Retry
+          </Button>
+        </div>
+      )}
 
       {/* =====================================================
           WELCOME BANNER
@@ -308,6 +382,8 @@ export default function Dashboard() {
           SECTION 1: RESEARCH OVERVIEW
       ====================================================== */}
 
+      {summary ? (
+      <>
       <section className="space-y-3">
 
         <div className="flex items-center justify-between">
@@ -318,58 +394,114 @@ export default function Dashboard() {
             </h3>
 
             <p className="text-xs text-slate-500 mt-0.5">
-              Live statistics from registered research cases
+              Counts from this account's persisted cases, scans, and analysis runs
             </p>
           </div>
 
           <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">
             <CircleDot className="w-3 h-3" />
-            Live Data
+            Database-backed
           </span>
 
         </div>
 
         {isLoading ? (
           <LoadingState message="Calculating research statistics..." />
+        ) : !summary ? (
+          <p className="rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-500">
+            Summary cards are hidden because the persisted dashboard summary could not be loaded.
+          </p>
         ) : (
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
             <MetricCard
               title="Total Cases"
-              value={stats.total}
+              value={analytics.total}
               description="Registered research cases"
               icon={Layers}
             />
 
             <MetricCard
-              title="Processed Scans"
-              value={analytics.segmentationCount}
-              description={`${processedPercentage}% of registered cases`}
+              title="Uploaded Scans"
+              value={analytics.totalScans}
+              description="Persisted image records"
               icon={ScanLine}
               color="bg-blue-50 text-blue-600 border-blue-100"
             />
 
             <MetricCard
-              title="Geometry Reports"
-              value={analytics.geometryCount}
-              description="Successful geometry analyses"
+              title="Completed Analyses"
+              value={analytics.completed}
+              description="Completed saved runs"
               icon={GitBranch}
               color="bg-violet-50 text-violet-600 border-violet-100"
             />
 
             <MetricCard
-              title="Branches Evaluated"
-              value={analytics.branchesEvaluated}
-              description={`${analytics.branchesExtracted} branches extracted`}
+              title="Processing"
+              value={analytics.processing}
+              description="Analysis runs in progress"
               icon={Activity}
               color="bg-emerald-50 text-emerald-600 border-emerald-100"
-              valueColor="text-emerald-700"
+            />
+
+            <MetricCard
+              title="Failed Analyses"
+              value={analytics.failed}
+              description="Failed runs are not counted as completed"
+              icon={AlertTriangle}
+              color="bg-rose-50 text-rose-700 border-rose-200"
+              valueColor="text-rose-700"
+            />
+
+            <MetricCard
+              title="Experimental Candidate Regions"
+              value={analytics.candidateTotal}
+              description={`${analytics.casesWithCandidates} case(s) with saved candidates`}
+              icon={Target}
+              color="bg-amber-50 text-amber-700 border-amber-200"
+              valueColor="text-amber-700"
+            />
+
+            <MetricCard
+              title="Available Checkpoints"
+              value={`${analytics.availableModelCount} / 2`}
+              description="Existing configured model files"
+              icon={BrainCircuit}
+              color="bg-indigo-50 text-indigo-700 border-indigo-200"
+            />
+
+            <MetricCard
+              title="Total Analyses"
+              value={analytics.totalAnalyses}
+              description="All saved analysis runs"
+              icon={Activity}
+            />
+
+            <MetricCard
+              title="Cases with zero candidates"
+              value={analytics.casesWithoutCandidates}
+              description="Completed detection output only; not a normal diagnosis"
+              icon={CircleDot}
+              color="bg-slate-100 text-slate-700 border-slate-200"
             />
 
           </div>
         )}
 
+      </section>
+
+      <section className="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
+        <div className="mb-4">
+          <h3 className="text-base font-semibold text-slate-900">
+            Analysis Activity
+          </h3>
+          <p className="mt-1 text-xs text-slate-500">
+            Actual saved analyses by UTC day and persisted status
+          </p>
+        </div>
+        <AnalysisActivityChart series={analytics.activity} />
       </section>
 
       {/* =====================================================
@@ -396,15 +528,15 @@ export default function Dashboard() {
             </div>
 
             <span className="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-1 rounded-md">
-              {analytics.segmentationCount} scans
+              {analytics.totalAnalyses} analyses
             </span>
 
           </div>
 
-          {analytics.segmentationCount === 0 ? (
+          {analytics.totalAnalyses === 0 ? (
 
             <div className="py-8 text-center text-sm text-slate-500">
-              No segmentation records available yet.
+              No analysis records are available yet.
             </div>
 
           ) : (
@@ -414,30 +546,38 @@ export default function Dashboard() {
               <ModelUsageBar
                 label="Syntax U-Net"
                 count={analytics.syntaxCount}
-                total={analytics.segmentationCount}
+                total={analytics.totalAnalyses}
                 color="bg-blue-500"
               />
 
               <ModelUsageBar
                 label="Attention U-Net V4"
                 count={analytics.stenosisCount}
-                total={analytics.segmentationCount}
+                total={analytics.totalAnalyses}
                 color="bg-violet-500"
               />
 
               <ModelUsageBar
                 label="Combined Analysis"
                 count={analytics.combinedCount}
-                total={analytics.segmentationCount}
+                total={analytics.totalAnalyses}
                 color="bg-emerald-500"
               />
+              {analytics.otherWorkflowCount > 0 && (
+                <ModelUsageBar
+                  label="Other / legacy model"
+                  count={analytics.otherWorkflowCount}
+                  total={analytics.totalAnalyses}
+                  color="bg-slate-500"
+                />
+              )}
 
             </div>
           )}
 
           <div className="mt-5 pt-4 border-t border-slate-100">
             <p className="text-[11px] text-slate-400 leading-relaxed">
-              Model usage is calculated from saved segmentation records.
+              Model usage counts all saved analysis runs, including failed runs.
               Combined analysis uses both Syntax U-Net and Attention U-Net V4.
             </p>
           </div>
@@ -659,44 +799,23 @@ export default function Dashboard() {
           <div className="space-y-4">
 
             <StatusDistribution
-              label="Uploaded"
-              count={analytics.uploaded}
-              total={analytics.total}
-              color="bg-blue-500"
-            />
-
-            <StatusDistribution
-              label="Completed"
+              label="Completed analyses"
               count={analytics.completed}
-              total={analytics.total}
+              total={analytics.totalAnalyses}
               color="bg-emerald-500"
             />
 
             <StatusDistribution
-              label="Processing"
+              label="Processing analyses"
               count={analytics.processing}
-              total={analytics.total}
+              total={analytics.totalAnalyses}
               color="bg-violet-500"
             />
 
             <StatusDistribution
-              label="Awaiting Upload"
-              count={analytics.awaitingUpload}
-              total={analytics.total}
-              color="bg-amber-500"
-            />
-
-            <StatusDistribution
-              label="Created"
-              count={analytics.created}
-              total={analytics.total}
-              color="bg-slate-400"
-            />
-
-            <StatusDistribution
-              label="Failed"
+              label="Failed analyses"
               count={analytics.failed}
-              total={analytics.total}
+              total={analytics.totalAnalyses}
               color="bg-rose-500"
             />
 
@@ -705,11 +824,11 @@ export default function Dashboard() {
           <div className="mt-5 pt-4 border-t border-slate-100 flex justify-between items-center">
 
             <span className="text-xs text-slate-500">
-              Total research cases
+              Total saved analyses
             </span>
 
             <span className="text-sm font-bold text-slate-900">
-              {analytics.total}
+              {analytics.totalAnalyses}
             </span>
 
           </div>
@@ -735,23 +854,13 @@ export default function Dashboard() {
 
           <div className="grid grid-cols-2 gap-3">
 
-            <div className="p-3 rounded-lg bg-blue-50 border border-blue-100">
-              <p className="text-xs text-blue-700 font-medium">
-                Awaiting Processing
-              </p>
-
-              <p className="text-2xl font-bold text-blue-900 mt-1">
-                {stats.awaitingProcessing}
-              </p>
-            </div>
-
             <div className="p-3 rounded-lg bg-violet-50 border border-violet-100">
               <p className="text-xs text-violet-700 font-medium">
                 In Progress
               </p>
 
               <p className="text-2xl font-bold text-violet-900 mt-1">
-                {stats.processing}
+                {analytics.processing}
               </p>
             </div>
 
@@ -761,7 +870,7 @@ export default function Dashboard() {
               </p>
 
               <p className="text-2xl font-bold text-emerald-900 mt-1">
-                {stats.completed}
+                {analytics.completed}
               </p>
             </div>
 
@@ -771,7 +880,16 @@ export default function Dashboard() {
               </p>
 
               <p className="text-2xl font-bold text-rose-900 mt-1">
-                {stats.failed}
+                {analytics.failed}
+              </p>
+            </div>
+
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <p className="text-xs text-slate-600 font-medium">
+                Total Analyses
+              </p>
+              <p className="text-2xl font-bold text-slate-900 mt-1">
+                {analytics.totalAnalyses}
               </p>
             </div>
 
@@ -789,9 +907,9 @@ export default function Dashboard() {
 
             {/* Corrected spacing between the geometry count and "have" */}
             <p className="text-xs text-slate-500 leading-relaxed">
-              {analytics.segmentationCount} of {analytics.total} research
-              cases have stored segmentation results.{" "}
-              {analytics.geometryCount} have successful geometry reports.
+              {analytics.segmentationCount} completed analyses have stored
+              segmentation records. {analytics.geometryCount} analyses have
+              persisted geometry results.
             </p>
 
           </div>
@@ -819,16 +937,15 @@ export default function Dashboard() {
             </h3>
 
             <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-              Quantitative model-performance metrics such as Dice
-              coefficient, IoU, precision, recall, and F1-score are
-              intentionally not calculated from case counts or geometry
-              reports. They should be displayed here only when verified
-              evaluation results from the benchmark dataset are available.
+              Local training and evaluation files are present, but their split,
+              checkpoint, threshold, and aggregation details need reconciliation
+              before metrics can be presented as a verified model comparison.
+              Individual uploaded scans are not validation metrics.
             </p>
 
             <div className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
               <Clock className="w-3 h-3" />
-              Awaiting verified evaluation results
+              Evaluation evidence requires review
             </div>
 
           </div>
@@ -836,6 +953,15 @@ export default function Dashboard() {
         </div>
 
       </section>
+
+      </>
+      ) : summaryLoading ? (
+        <LoadingState message="Loading persisted dashboard analytics..." />
+      ) : (
+        <p className="rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-500">
+          Analytics are unavailable until the dashboard summary API responds successfully.
+        </p>
+      )}
 
       {/* =====================================================
           SECTION 6: RECENT RESEARCH CASES
@@ -973,6 +1099,83 @@ export default function Dashboard() {
 
         )}
 
+      </section>
+
+      <section className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+        <div className="flex items-center justify-between border-b border-slate-200 p-4 sm:p-5">
+          <div>
+            <h3 className="text-base font-semibold text-slate-900">
+              Recent Analyses
+            </h3>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Latest persisted runs for this account
+            </p>
+          </div>
+          <Link
+            to="/cases"
+            className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800"
+          >
+            View cases <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+        {summaryLoading ? (
+          <LoadingState message="Loading recent analyses..." />
+        ) : analytics.recentAnalyses.length === 0 ? (
+          <p className="p-6 text-center text-sm text-slate-500">
+            No saved analyses are available yet.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm text-slate-700">
+              <thead className="border-b border-slate-200 bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th scope="col" className="px-4 py-3">Analysis</th>
+                  <th scope="col" className="px-4 py-3">Case</th>
+                  <th scope="col" className="px-4 py-3">Workflow</th>
+                  <th scope="col" className="px-4 py-3">Status</th>
+                  <th scope="col" className="px-4 py-3">Date (UTC)</th>
+                  <th scope="col" className="px-4 py-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {analytics.recentAnalyses.map((analysis) => (
+                  <tr key={analysis.analysis_id} className="hover:bg-slate-50/70">
+                    <td className="px-4 py-3 font-mono text-xs">
+                      {analysis.analysis_id}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="font-medium text-slate-900">
+                        {analysis.case_name}
+                      </span>
+                      <span className="ml-2 text-xs text-slate-500">
+                        #{analysis.case_id}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-xs">{analysis.model_name}</td>
+                    <td className="px-4 py-3 text-xs capitalize">
+                      {analysis.analysis_status}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-slate-500">
+                      {analysis.created_at
+                        ? new Date(analysis.created_at).toLocaleString()
+                        : 'Not recorded'}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        icon={Eye}
+                        onClick={() => navigate(`/cases/${analysis.case_id}`)}
+                      >
+                        Open case
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
     </div>

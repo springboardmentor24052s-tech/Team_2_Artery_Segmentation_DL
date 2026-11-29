@@ -1,29 +1,21 @@
-
-import axios from 'axios';
+import { apiClient } from './api';
 import { caseService } from './caseService';
-import { CASE_STATUS } from '../utils/constants';
 
-const BACKEND_URL =
-  import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000';
+function validateCaseId(caseId) {
+  const numericId = Number(caseId);
+  if (!Number.isInteger(numericId) || numericId <= 0) {
+    throw new Error('Please select a valid research case.');
+  }
+  return numericId;
+}
 
 export const uploadService = {
   async uploadScan(caseId, file, onProgress = () => {}, modelType = 'syntax') {
-    if (!caseId) {
-      throw new Error('Please select a research case.');
-    }
-
+    const numericCaseId = validateCaseId(caseId);
     if (!file) {
       throw new Error('Please select an angiography image.');
     }
-
-    const endpoints = {
-      syntax: '/api/analysis/segment',
-      stenosis: '/api/analysis/segment/stenosis',
-    };
-
-    const endpoint = endpoints[modelType];
-
-    if (!endpoint) {
+    if (!['syntax', 'stenosis', 'combined'].includes(modelType)) {
       throw new Error('Invalid segmentation model selected.');
     }
 
@@ -31,17 +23,16 @@ export const uploadService = {
     formData.append('file', file);
 
     try {
-      onProgress(10);
-
-      const response = await axios.post(
-        `${BACKEND_URL}${endpoint}`,
+      onProgress(5);
+      const uploadResponse = await apiClient.post(
+        `/sql/cases/${numericCaseId}/images`,
         formData,
         {
           headers: { 'Content-Type': 'multipart/form-data' },
           onUploadProgress: (event) => {
             if (event.total) {
               onProgress(
-                Math.min(Math.round((event.loaded / event.total) * 100), 90)
+                Math.min(Math.round((event.loaded / event.total) * 55), 55)
               );
             }
           },
@@ -49,96 +40,74 @@ export const uploadService = {
         }
       );
 
-      const segmentation = response.data;
-      onProgress(95);
+      const imageId = uploadResponse.data?.image_id;
+      if (!Number.isInteger(imageId) || imageId <= 0) {
+        throw new Error('The local API did not return a valid image ID.');
+      }
 
-      const fileData = {
-        name: file.name,
-        size: file.size,
-        type: file.type || 'image/png',
-        uploadedAt: new Date().toISOString(),
-        dimensions: `${segmentation.image_dimensions.width} x ${segmentation.image_dimensions.height} px`,
-      };
-
-      const segmentationData = {
-        imageId: segmentation.image_id,
-        model: segmentation.model,
-        modelType,
-        foregroundPixels: segmentation.foreground_pixels,
-        maskUrl: segmentation.mask_url,
-        probabilityMapUrl: segmentation.probability_map_url || null,
-        originalImageUrl: segmentation.original_image_url,
-      };
-
-      await caseService.updateCase(caseId, {
-        status: CASE_STATUS.UPLOADED,
-        preprocessingStage: 'SEGMENTATION_COMPLETED',
-        file: fileData,
-        segmentation: segmentationData,
-      });
+      onProgress(65);
+      const response = await apiClient.post(
+        `/sql/cases/${numericCaseId}/analyses`,
+        null,
+        {
+          params: { image_id: imageId, model_type: modelType },
+          timeout: 600000,
+        }
+      );
+      const result = response.data;
+      if (
+        result?.analysis_status !== 'completed' ||
+        result?.success !== true ||
+        !result?.caseSegmentation
+      ) {
+        throw new Error(
+          'The local API did not confirm a completed, persisted analysis.'
+        );
+      }
 
       onProgress(100);
-
-      return {
-        success: true,
-        caseId,
-        file: fileData,
-        segmentation,
-        modelType,
-        maskUrl: `${BACKEND_URL}${segmentation.mask_url}`,
-        probabilityMapUrl: segmentation.probability_map_url
-          ? `${BACKEND_URL}${segmentation.probability_map_url}`
-          : null,
-        originalImageUrl: `${BACKEND_URL}${segmentation.original_image_url}`,
-        message: 'Image uploaded and segmentation completed successfully.',
-      };
+      return result;
     } catch (error) {
-      const message =
-        error.response?.data?.detail ||
-        error.message ||
-        'Image upload and segmentation failed.';
-
-      throw new Error(message);
+      throw new Error(
+        error.message || 'Image upload and local analysis failed.'
+      );
     }
   },
 
   async getPreprocessingStatus(caseId) {
     const targetCase = await caseService.getCaseById(caseId);
-
+    const analysis = targetCase.latestAnalysis;
     return {
       caseId: targetCase.id,
-      stage: targetCase.preprocessingStage || 'NOT_UPLOADED',
-      lastUpdated: new Date().toISOString(),
+      stage: analysis?.analysis_status === 'completed'
+        ? 'PREPROCESSING_COMPLETED'
+        : targetCase.file
+          ? 'AWAITING_PREPROCESSING'
+          : 'NOT_UPLOADED',
+      lastUpdated: analysis?.completed_at || targetCase.createdAt,
       filePresent: Boolean(targetCase.file),
     };
   },
 
   async getSegmentationResults(caseId) {
-    const targetCase = await caseService.getCaseById(caseId);
-
-    if (!targetCase.segmentation) {
+    const analyses = await caseService.getCaseAnalyses(caseId);
+    const completed = analyses.find(
+      (analysis) =>
+        analysis.analysis_status === 'completed' && analysis.result
+    );
+    if (!completed) {
       return {
         isAvailable: false,
-        message: 'No segmentation result is available for this case.',
+        message: 'No completed analysis is available for this case.',
         caseId,
       };
     }
 
-    const segmentation = targetCase.segmentation;
-
     return {
       isAvailable: true,
       caseId,
-      ...segmentation,
-      maskUrl: segmentation.maskUrl
-        ? `${BACKEND_URL}${segmentation.maskUrl}`
-        : null,
-      probabilityMapUrl: segmentation.probabilityMapUrl
-        ? `${BACKEND_URL}${segmentation.probabilityMapUrl}`
-        : null,
-      originalImageUrl: segmentation.originalImageUrl
-        ? `${BACKEND_URL}${segmentation.originalImageUrl}`
-        : null,
+      analysisId: completed.analysis_id,
+      ...completed.result.caseSegmentation,
     };
   },
 };

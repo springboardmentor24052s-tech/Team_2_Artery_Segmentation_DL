@@ -18,16 +18,22 @@ import {
   MapPin,
   Target,
   Download,
+  Pencil,
+  Trash2,
+  Save,
+  X,
 } from 'lucide-react';
 
 import Button from '../components/Button';
+import ProtectedArtifactImage from '../components/ProtectedArtifactImage';
 import StatusBadge from '../components/StatusBadge';
 import LoadingState from '../components/LoadingState';
 import { useCases } from '../context/CaseContext';
+import { caseService } from '../services/caseService';
 import { formatDate, formatBytes } from '../utils/formatters';
 
 const BACKEND_URL =
-  import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000';
+  import.meta.env.VITE_BACKEND_URL || 'http://127.0.0.1:8000';
 
 const MODEL_LABELS = {
   syntax: 'Syntax U-Net',
@@ -137,7 +143,9 @@ const downloadStenosisCsv = (report, fallbackImageId) => {
         candidate.stenosis_percentage,
       classification.severity ?? candidate.severity,
       classification.classification_type,
-      classification.thresholds,
+      typeof classification.thresholds === 'object'
+        ? JSON.stringify(classification.thresholds)
+        : classification.thresholds,
       classification.clinically_validated,
       candidate.reference_quality ??
         candidate.quality_label ??
@@ -221,7 +229,7 @@ function ImagePanel({
 
       {src ? (
         <div className="rounded-lg overflow-hidden border border-slate-200 bg-black p-2">
-          <img
+          <ProtectedArtifactImage
             src={src}
             alt={alt || title}
             className="w-full max-h-[420px] object-contain mx-auto"
@@ -274,9 +282,133 @@ export default function CaseDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const { cases, isLoading, updateCase } = useCases();
+  const { cases, isLoading, updateCase, deleteCase } = useCases();
 
-  const caseData = cases.find((item) => item.id === id);
+  const caseRecord = cases.find((item) => String(item.id) === String(id));
+  const [analysisOptions, setAnalysisOptions] = useState([]);
+  const [analysisOptionsCaseId, setAnalysisOptionsCaseId] = useState('');
+  const [selectedReportAnalysisId, setSelectedReportAnalysisId] = useState('');
+  const [selectedAnalysisRecord, setSelectedAnalysisRecord] = useState(null);
+  const [selectedAnalysisLoading, setSelectedAnalysisLoading] = useState(false);
+  const [selectedAnalysisError, setSelectedAnalysisError] = useState('');
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportError, setReportError] = useState('');
+
+  const analysisCaseId = caseRecord?.numericId || caseRecord?.id;
+  const latestSavedAnalysisId = caseRecord?.latestAnalysis?.analysis_id;
+  const selectedAnalysisId =
+    analysisOptionsCaseId === String(caseRecord?.id)
+      ? selectedReportAnalysisId
+      : String(latestSavedAnalysisId || '');
+
+  useEffect(() => {
+    if (!analysisCaseId || !caseRecord?.id) return undefined;
+
+    let active = true;
+    setAnalysisOptionsCaseId('');
+    setAnalysisOptions([]);
+    caseService
+      .getCaseAnalyses(analysisCaseId)
+      .then((analyses) => {
+        if (!active) return;
+        setAnalysisOptions(analyses);
+        setAnalysisOptionsCaseId(String(caseRecord.id));
+        setReportError('');
+        const preferred =
+          analyses.find(
+            (item) =>
+              String(item.analysis_id) === String(latestSavedAnalysisId)
+          ) || analyses[0];
+        setSelectedReportAnalysisId(
+          preferred ? String(preferred.analysis_id) : ''
+        );
+      })
+      .catch((error) => {
+        if (active) {
+          setAnalysisOptions([]);
+          setAnalysisOptionsCaseId(String(caseRecord.id));
+          setSelectedReportAnalysisId('');
+          setReportError(
+            error.message || 'Saved analyses could not be loaded.'
+          );
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [analysisCaseId, caseRecord?.id, latestSavedAnalysisId]);
+
+  useEffect(() => {
+    if (!analysisCaseId || !selectedAnalysisId) {
+      setSelectedAnalysisRecord(null);
+      setSelectedAnalysisLoading(false);
+      return undefined;
+    }
+
+    let active = true;
+    setSelectedAnalysisLoading(true);
+    setSelectedAnalysisError('');
+    caseService
+      .getCaseAnalysis(analysisCaseId, selectedAnalysisId)
+      .then((analysis) => {
+        if (active) {
+          setSelectedAnalysisRecord({
+            ...analysis,
+            caseId: String(caseRecord?.id),
+          });
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setSelectedAnalysisRecord(null);
+          setSelectedAnalysisError(
+            error.message || 'The selected analysis could not be loaded.'
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setSelectedAnalysisLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [analysisCaseId, caseRecord?.id, selectedAnalysisId]);
+
+  const selectedAnalysis =
+    selectedAnalysisRecord?.caseId === String(caseRecord?.id) &&
+    String(selectedAnalysisRecord?.analysis_id) ===
+      String(selectedAnalysisId)
+      ? selectedAnalysisRecord
+      : null;
+  const latestAnalysisResult =
+    String(selectedAnalysisId) === String(latestSavedAnalysisId)
+      ? caseRecord?.latestAnalysis?.result
+      : null;
+  const selectedAnalysisResult =
+    selectedAnalysis?.result || latestAnalysisResult || null;
+  const selectedAnalysisSummary =
+    selectedAnalysis ||
+    analysisOptions.find(
+      (item) => String(item.analysis_id) === String(selectedAnalysisId)
+    ) ||
+    null;
+  const caseData = caseRecord && selectedAnalysisId
+    ? {
+        ...caseRecord,
+        latestAnalysis:
+          selectedAnalysisSummary || caseRecord.latestAnalysis,
+        file: selectedAnalysisResult?.file || null,
+        preprocessing: selectedAnalysisResult?.preprocessing || null,
+        segmentation:
+          selectedAnalysisResult?.caseSegmentation ||
+          selectedAnalysisResult?.segmentation ||
+          null,
+        geometryResults:
+          selectedAnalysisResult?.geometryResults || null,
+      }
+    : caseRecord;
   const segmentation = caseData?.segmentation;
 
   const imageId = segmentation?.imageId;
@@ -315,6 +447,9 @@ export default function CaseDetails() {
       ? segmentation?.maskUrl
       : null)
   );
+  const syntaxOverlayUrl = makeBackendUrl(
+    segmentation?.syntaxSegmentation?.overlay_url
+  );
 
   const stenosisMaskUrl = makeBackendUrl(
     segmentation?.stenosisSegmentation?.mask_url ||
@@ -349,12 +484,15 @@ export default function CaseDetails() {
 
   const [loadingAction, setLoadingAction] = useState({});
   const [actionErrors, setActionErrors] = useState({});
+  const [isEditingCase, setIsEditingCase] = useState(false);
+  const [caseActionLoading, setCaseActionLoading] = useState(false);
+  const [caseActionError, setCaseActionError] = useState('');
+  const [editForm, setEditForm] = useState(null);
 
   const [gradCamLoading, setGradCamLoading] = useState(false);
   const [gradCamError, setGradCamError] = useState('');
   const [gradCamData, setGradCamData] = useState(null);
   const [gradCamFile, setGradCamFile] = useState(null);
-
   // --------------------------------------------------
   // RESTORE SAVED GEOMETRY RESULTS
   // --------------------------------------------------
@@ -437,39 +575,21 @@ export default function CaseDetails() {
 
     setGeometry(nextGeometry);
 
-    if (caseData && typeof updateCase === 'function') {
-      try {
-        await updateCase(caseData.id, {
-          geometryResults: nextGeometry,
-        });
-      } catch (error) {
-        console.error(
-          'Unable to save geometry result:',
-          error
-        );
-
-        setActionErrors((previous) => ({
-          ...previous,
-          save: 'The result was generated but could not be saved to this case.',
-        }));
-      }
-    }
   };
 
   // --------------------------------------------------
   // API REQUEST HELPER
   // --------------------------------------------------
 
-  const callAnalysisEndpoint = async (
-    modelType,
-    action,
-    endpoint
-  ) => {
-    if (!imageId) {
+  const callAnalysisEndpoint = async (modelType, action, operation) => {
+    const analysisId =
+      caseData?.latestAnalysis?.analysis_id ||
+      caseData?.segmentation?.analysisId;
+    if (!analysisId) {
       setActionErrors((previous) => ({
         ...previous,
         [`${modelType}-${action}`]:
-          'Image ID is not available.',
+          'A completed saved analysis is required for this geometry operation.',
       }));
       return;
     }
@@ -487,20 +607,12 @@ export default function CaseDetails() {
     }));
 
     try {
-      const response = await fetch(
-        `${BACKEND_URL}${endpoint}/${imageId}?model_type=${modelType}`,
-        { method: 'POST' }
+      const data = await caseService.runGeometryAction(
+        caseData.id,
+        analysisId,
+        operation,
+        modelType
       );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.detail ||
-          data.message ||
-          `${action} failed.`
-        );
-      }
 
       const resultKey =
         action === 'postprocessing'
@@ -535,7 +647,7 @@ export default function CaseDetails() {
     return callAnalysisEndpoint(
       modelType,
       'postprocessing',
-      '/api/analysis/postprocess'
+      'postprocessing'
     );
   };
 
@@ -547,7 +659,7 @@ export default function CaseDetails() {
     return callAnalysisEndpoint(
       modelType,
       'centerline',
-      '/api/analysis/centerline'
+      'centerline'
     );
   };
 
@@ -556,8 +668,6 @@ export default function CaseDetails() {
   // --------------------------------------------------
 
   const runStenosisReport = async () => {
-    if (!imageId) return;
-
     const key = 'syntax-stenosis-report';
 
     setLoadingAction((previous) => ({
@@ -571,20 +681,20 @@ export default function CaseDetails() {
     }));
 
     try {
-      const response = await fetch(
-        `${BACKEND_URL}/api/analysis/stenosis-percentage/${imageId}?model_type=syntax`,
-        { method: 'POST' }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
+      const analysisId =
+        caseData?.latestAnalysis?.analysis_id ||
+        caseData?.segmentation?.analysisId;
+      if (!analysisId) {
         throw new Error(
-          data.detail ||
-          data.message ||
-          'Stenosis percentage estimation failed.'
+          'A completed saved analysis is required for stenosis estimation.'
         );
       }
+      const data = await caseService.runGeometryAction(
+        caseData.id,
+        analysisId,
+        'stenosis-report',
+        'syntax'
+      );
 
       await saveGeometryResult(
         'syntax',
@@ -623,28 +733,20 @@ export default function CaseDetails() {
     setGradCamData(null);
 
     try {
-      const formData = new FormData();
-
-      formData.append('file', gradCamFile);
-
-      const response = await fetch(
-        `${BACKEND_URL}/api/explainability/gradcam`,
-        {
-          method: 'POST',
-          body: formData,
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok || data.success === false) {
+      const analysisId =
+        caseData?.latestAnalysis?.analysis_id ||
+        caseData?.segmentation?.analysisId;
+      if (!analysisId) {
         throw new Error(
-          data.detail ||
-          data.message ||
-          'Grad-CAM generation failed.'
+          'A completed saved analysis is required for Grad-CAM.'
         );
       }
 
+      const data = await caseService.generateGradCam(
+        caseData.id,
+        analysisId,
+        gradCamFile
+      );
       setGradCamData(data);
     } catch (error) {
       setGradCamError(
@@ -653,6 +755,73 @@ export default function CaseDetails() {
       );
     } finally {
       setGradCamLoading(false);
+    }
+  };
+
+  const downloadPdfReport = async () => {
+    if (!selectedReportAnalysisId) {
+      setReportError('Select a saved analysis before downloading its report.');
+      return;
+    }
+
+    setReportLoading(true);
+    setReportError('');
+    try {
+      await caseService.downloadAnalysisReport(
+        caseData.numericId || caseData.id,
+        selectedReportAnalysisId
+      );
+    } catch (error) {
+      setReportError(
+        error.message || 'The PDF report could not be downloaded.'
+      );
+    } finally {
+      setReportLoading(false);
+    }
+  };
+
+  const startEditingCase = () => {
+    setEditForm({
+      name: caseData.name,
+      targetRegion: caseData.targetRegion || '',
+      imageModality: caseData.imageModality || '',
+      description: caseData.description || '',
+      notes: caseData.notes || '',
+    });
+    setCaseActionError('');
+    setIsEditingCase(true);
+  };
+
+  const saveCaseChanges = async (event) => {
+    event.preventDefault();
+    if (!editForm) return;
+
+    setCaseActionLoading(true);
+    setCaseActionError('');
+    try {
+      await updateCase(caseData.id, editForm);
+      setIsEditingCase(false);
+    } catch (error) {
+      setCaseActionError(error.message || 'The case could not be updated.');
+    } finally {
+      setCaseActionLoading(false);
+    }
+  };
+
+  const removeCase = async () => {
+    const confirmed = window.confirm(
+      `Delete "${caseData.name}" and its stored images and results? This cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setCaseActionLoading(true);
+    setCaseActionError('');
+    try {
+      await deleteCase(caseData.id);
+      navigate('/cases', { replace: true });
+    } catch (error) {
+      setCaseActionError(error.message || 'The case could not be deleted.');
+      setCaseActionLoading(false);
     }
   };
 
@@ -705,6 +874,7 @@ export default function CaseDetails() {
     currentGeometry?.centerline;
 
   const stenosisReport =
+    geometry[activeModel]?.stenosisReport ||
     geometry.syntax?.stenosisReport;
 
   const postprocessStats =
@@ -723,6 +893,17 @@ export default function CaseDetails() {
   const centerlineImageUrl = makeBackendUrl(
     centerlineData?.centerline_url
   );
+  const centerlineOverlayUrl = makeBackendUrl(
+    centerlineData?.centerline_overlay_url
+  );
+  const centerlineMaskOverlayUrl = makeBackendUrl(
+    centerlineData?.centerline_mask_overlay_url
+  );
+  const preprocessingStages = Array.isArray(
+    caseData?.preprocessing?.stages
+  )
+    ? caseData.preprocessing.stages
+    : [];
 
   // --------------------------------------------------
   // UI
@@ -771,6 +952,121 @@ export default function CaseDetails() {
       {/* CASE INFORMATION */}
 
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+        <div className="flex flex-wrap justify-end gap-2 mb-4">
+          {isEditingCase ? (
+            <Button
+              variant="outline"
+              size="sm"
+              icon={X}
+              disabled={caseActionLoading}
+              onClick={() => setIsEditingCase(false)}
+            >
+              Cancel Edit
+            </Button>
+          ) : (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                icon={Pencil}
+                onClick={startEditingCase}
+              >
+                Edit Case
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                icon={Trash2}
+                disabled={caseActionLoading}
+                onClick={removeCase}
+                className="border-rose-200 text-rose-700 hover:bg-rose-50"
+              >
+                Delete Case
+              </Button>
+            </>
+          )}
+        </div>
+
+        {caseActionError && <ErrorMessage message={caseActionError} />}
+
+        {isEditingCase && editForm ? (
+          <form onSubmit={saveCaseChanges} className="space-y-4">
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-slate-600">Case name</span>
+              <input
+                required
+                maxLength={150}
+                value={editForm.name}
+                onChange={(event) =>
+                  setEditForm({ ...editForm, name: event.target.value })
+                }
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </label>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label className="block space-y-1">
+                <span className="text-xs font-medium text-slate-600">Target vessel</span>
+                <input
+                  maxLength={100}
+                  value={editForm.targetRegion}
+                  onChange={(event) =>
+                    setEditForm({ ...editForm, targetRegion: event.target.value })
+                  }
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-xs font-medium text-slate-600">Imaging modality</span>
+                <input
+                  maxLength={50}
+                  value={editForm.imageModality}
+                  onChange={(event) =>
+                    setEditForm({ ...editForm, imageModality: event.target.value })
+                  }
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </label>
+            </div>
+
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-slate-600">Description</span>
+              <textarea
+                maxLength={2000}
+                rows={3}
+                value={editForm.description}
+                onChange={(event) =>
+                  setEditForm({ ...editForm, description: event.target.value })
+                }
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-slate-600">Research notes</span>
+              <textarea
+                maxLength={2000}
+                rows={3}
+                value={editForm.notes}
+                onChange={(event) =>
+                  setEditForm({ ...editForm, notes: event.target.value })
+                }
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </label>
+
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              icon={Save}
+              disabled={caseActionLoading}
+            >
+              {caseActionLoading ? 'Saving...' : 'Save Case Changes'}
+            </Button>
+          </form>
+        ) : (
+          <>
         <div className="flex flex-wrap items-center gap-3 mb-3">
           <span className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-md">
             {caseData.id}
@@ -832,9 +1128,70 @@ export default function CaseDetails() {
             </p>
           </div>
         </div>
-      </div>
+            </>
+          )}
+        </div>
 
       {/* ANALYSIS RESULTS */}
+
+      {analysisOptionsCaseId === String(caseData.id) &&
+        (analysisOptions.length > 0 || reportError) && (
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+          {analysisOptions.length > 0 && (
+            <>
+              <div className="flex flex-wrap items-end gap-3">
+                <label className="flex-1 min-w-[220px] space-y-1">
+                  <span className="block text-xs font-medium text-slate-600">
+                    Analysis results and PDF report
+                  </span>
+                  <select
+                    value={selectedReportAnalysisId}
+                    onChange={(event) => {
+                      setSelectedReportAnalysisId(event.target.value);
+                      setReportError('');
+                    }}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  >
+                    {analysisOptions.map((analysis) => (
+                      <option
+                        key={analysis.analysis_id}
+                        value={analysis.analysis_id}
+                      >
+                        {`Analysis ${analysis.analysis_id} - ${analysis.model_name} - ${analysis.analysis_status}`}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  icon={Download}
+                  disabled={reportLoading || !selectedReportAnalysisId}
+                  onClick={downloadPdfReport}
+                >
+                  {reportLoading ? 'Generating PDF...' : 'Download PDF Report'}
+                </Button>
+              </div>
+              <p className="text-xs text-slate-500">
+                The result panels and PDF both use this exact saved analysis.
+              </p>
+              {selectedAnalysisSummary && (
+                <p className="text-xs text-slate-600">
+                  Showing analysis {selectedAnalysisSummary.analysis_id}:{' '}
+                  {selectedAnalysisSummary.model_name} (
+                  {selectedAnalysisSummary.analysis_status}).
+                </p>
+              )}
+            </>
+          )}
+          <ErrorMessage message={reportError} />
+          <ErrorMessage message={selectedAnalysisError} />
+        </div>
+      )}
+
+      {selectedAnalysisLoading && !selectedAnalysisResult && (
+        <LoadingState message="Loading the selected saved analysis..." />
+      )}
 
       {hasSegmentation ? (
         <>
@@ -913,6 +1270,58 @@ export default function CaseDetails() {
             </div>
           </div>
 
+          {/* PREPROCESSING RESULTS */}
+
+          <section className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-900">
+                Preprocessing Results
+              </h3>
+              <p className="text-xs text-slate-500 mt-1">
+                Only stages executed by the saved model pipeline are shown.
+              </p>
+            </div>
+
+            {preprocessingStages.length > 0 ? (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {preprocessingStages.map((stage) => (
+                    <ImagePanel
+                      key={stage.name}
+                      title={stage.label || stage.name}
+                      src={makeBackendUrl(stage.image_url)}
+                      alt={`${stage.label || stage.name} preprocessing output`}
+                      description={stage.description}
+                    />
+                  ))}
+                </div>
+                <div className="rounded-lg bg-slate-50 border p-3 text-xs text-slate-600 space-y-1">
+                  <p>
+                    <strong>Normalization:</strong>{' '}
+                    {caseData.preprocessing.normalization || 'Not recorded'}
+                  </p>
+                  <p>
+                    <strong>Model tensor shape:</strong>{' '}
+                    {Array.isArray(caseData.preprocessing.model_input_shape)
+                      ? caseData.preprocessing.model_input_shape.join(' × ')
+                      : 'Not recorded'}
+                  </p>
+                  {caseData.preprocessing.not_applied?.length > 0 && (
+                    <p>
+                      <strong>Not applied:</strong>{' '}
+                      {caseData.preprocessing.not_applied.join(', ')}
+                    </p>
+                  )}
+                </div>
+              </>
+            ) : (
+              <p className="text-sm text-slate-500">
+                This saved analysis has no persisted preprocessing artifacts.
+                No missing stages are reconstructed or assumed.
+              </p>
+            )}
+          </section>
+
           {/* ORIGINAL IMAGE AND MODEL OUTPUTS */}
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -975,16 +1384,66 @@ export default function CaseDetails() {
               </h3>
 
               <p className="text-xs text-slate-500">
-                Candidate extraction output returned by the backend.
+                Candidate regions from the Attention U-Net V4 mask. Model
+                probabilities are not calibrated clinical confidence scores.
               </p>
 
-              <pre className="max-h-80 overflow-auto rounded-lg bg-slate-950 text-slate-100 p-4 text-xs whitespace-pre-wrap">
-                {JSON.stringify(
-                  segmentation.candidateExtraction,
-                  null,
-                  2
-                )}
-              </pre>
+              {Array.isArray(
+                segmentation.candidateExtraction.candidates
+              ) &&
+              segmentation.candidateExtraction.candidates.length > 0 ? (
+                <div className="overflow-x-auto border rounded-lg">
+                  <table className="w-full text-xs text-left">
+                    <thead className="bg-slate-50 text-slate-600">
+                      <tr>
+                        <th className="p-3">Candidate</th>
+                        <th className="p-3">Bounding Box (x, y, w, h)</th>
+                        <th className="p-3">Centroid (x, y)</th>
+                        <th className="p-3">Area (pixels)</th>
+                        <th className="p-3">Mean Probability</th>
+                        <th className="p-3">Maximum Probability</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {segmentation.candidateExtraction.candidates.map(
+                        (candidate, index) => (
+                          <tr
+                            key={candidate.candidate_id ?? index}
+                            className="border-t"
+                          >
+                            <td className="p-3">
+                              {candidate.candidate_id ?? index + 1}
+                            </td>
+                            <td className="p-3 font-mono">
+                              {candidate.bounding_box
+                                ? `${candidate.bounding_box.x}, ${candidate.bounding_box.y}, ${candidate.bounding_box.width}, ${candidate.bounding_box.height}`
+                                : '—'}
+                            </td>
+                            <td className="p-3 font-mono">
+                              {candidate.centroid
+                                ? `${candidate.centroid.x}, ${candidate.centroid.y}`
+                                : '—'}
+                            </td>
+                            <td className="p-3">
+                              {candidate.area_pixels ?? '—'}
+                            </td>
+                            <td className="p-3">
+                              {candidate.mean_probability ?? '—'}
+                            </td>
+                            <td className="p-3">
+                              {candidate.maximum_probability ?? '—'}
+                            </td>
+                          </tr>
+                        )
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="text-sm text-slate-500">
+                  No candidate regions were persisted for this analysis.
+                </p>
+              )}
             </div>
           )}
 
@@ -1044,7 +1503,7 @@ export default function CaseDetails() {
 
           {/* SEGMENTATION OVERLAY */}
 
-          {originalImageUrl && syntaxMaskUrl && (
+          {originalImageUrl && (syntaxOverlayUrl || syntaxMaskUrl) && (
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
               <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
                 <Layers className="w-5 h-5 text-rose-600" />
@@ -1052,30 +1511,11 @@ export default function CaseDetails() {
               </h3>
 
               <div className="bg-black rounded-lg border p-3">
-                <div className="relative w-full max-w-[600px] aspect-square mx-auto overflow-hidden">
-                  <img
-                    src={originalImageUrl}
-                    alt="Original angiography"
-                    className="absolute inset-0 w-full h-full object-contain"
-                  />
-
-                  <div
-                    className="absolute inset-0 pointer-events-none"
-                    style={{
-                      backgroundColor: 'rgba(255, 0, 0, 0.60)',
-                      WebkitMaskImage: `url("${syntaxMaskUrl}")`,
-                      maskImage: `url("${syntaxMaskUrl}")`,
-                      WebkitMaskMode: 'luminance',
-                      maskMode: 'luminance',
-                      WebkitMaskSize: '100% 100%',
-                      maskSize: '100% 100%',
-                      WebkitMaskRepeat: 'no-repeat',
-                      maskRepeat: 'no-repeat',
-                      WebkitMaskPosition: 'center',
-                      maskPosition: 'center',
-                    }}
-                  />
-                </div>
+                <ProtectedArtifactImage
+                  src={syntaxOverlayUrl || syntaxMaskUrl}
+                  alt="Syntax U-Net artery segmentation overlay"
+                  className="w-full max-w-[600px] aspect-square object-contain mx-auto"
+                />
               </div>
 
               <p className="text-xs text-slate-500">
@@ -1262,7 +1702,9 @@ export default function CaseDetails() {
                 </h3>
 
                 <p className="text-xs text-slate-500 mt-1">
-                  Run post-processing first. Centerline and diameter outputs are pixel-based estimates.
+                    {activeModel === 'stenosis'
+                      ? 'Attention U-Net V4 marks candidate regions. Vessel centerline and diameter outputs use the Syntax U-Net artery mask when it is available.'
+                      : 'Run post-processing first. Centerline and diameter outputs are pixel-based estimates.'}
                 </p>
               </div>
 
@@ -1293,22 +1735,49 @@ export default function CaseDetails() {
                 actionErrors[`${activeModel}-centerline`]
               }
             />
+            <ErrorMessage
+              message={currentGeometry?.geometry_unavailable_reason}
+            />
 
             {centerlineData && (
               <div className="space-y-4">
                 <p className="text-sm font-semibold text-emerald-700 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4" />
                   Centerline extraction completed for{' '}
-                  {MODEL_LABELS[activeModel]}.
+                  {centerlineData.source_model ||
+                    MODEL_LABELS[activeModel]}.
                 </p>
 
-                <ImagePanel
-                  title="Extracted Centerline"
-                  icon={GitBranch}
-                  src={centerlineImageUrl}
-                  alt="Extracted vessel centerline"
-                  description="Skeleton representation generated from the selected segmentation mask."
-                />
+                <p className="text-xs text-slate-600">
+                  Centerline source:{' '}
+                  <strong>
+                    {centerlineData.source_model ||
+                      MODEL_LABELS[activeModel]}
+                  </strong>
+                </p>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <ImagePanel
+                    title={
+                      centerlineOverlayUrl
+                        ? 'Centerline over Original Image'
+                        : 'Extracted Centerline Mask'
+                    }
+                    icon={GitBranch}
+                    src={centerlineOverlayUrl || centerlineImageUrl}
+                    alt="Extracted vessel centerline"
+                    description="Skeleton extracted from the persisted cleaned vessel mask."
+                  />
+                  {centerlineMaskOverlayUrl && (
+                    <ImagePanel
+                      title="Centerline over Cleaned Vessel Mask"
+                      icon={GitBranch}
+                      src={centerlineMaskOverlayUrl}
+                      alt="Vessel centerline over the cleaned vessel mask"
+                      description="The centerline is overlaid on the exact cleaned mask used for geometry."
+                    />
+                  )}
+                </div>
 
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
                   <MetricCard
@@ -1372,7 +1841,8 @@ export default function CaseDetails() {
 
           {/* STENOSIS PERCENTAGE ESTIMATION */}
 
-          {modelTypes.includes('syntax') && (
+          {(modelTypes.includes('syntax') ||
+            Boolean(geometry.stenosis?.stenosisReport)) && (
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -1578,16 +2048,27 @@ export default function CaseDetails() {
             )}
           </div>
         </>
-      ) : (
+      ) : selectedAnalysisLoading && !selectedAnalysisResult ? null : (
         <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center">
           <FileImage className="w-10 h-10 mx-auto text-slate-400 mb-3" />
 
           <h3 className="text-base font-semibold text-slate-800">
-            No segmentation results yet
+            {selectedAnalysisError
+              ? 'Saved analysis could not be loaded'
+              : selectedAnalysisSummary?.analysis_status?.toLowerCase() ===
+                  'failed'
+                ? 'Saved analysis failed'
+                : selectedAnalysisId
+                  ? 'No segmentation output saved for this analysis'
+                  : 'No segmentation results yet'}
           </h3>
 
           <p className="text-sm text-slate-500 mt-1">
-            Upload an X-ray coronary angiography image to start the analysis workflow.
+            {selectedAnalysisError
+              ? selectedAnalysisError
+              : selectedAnalysisId
+                ? 'This saved analysis has no persisted segmentation artifacts. It will not be rerun automatically.'
+                : 'Upload an X-ray coronary angiography image to start the analysis workflow.'}
           </p>
 
           <Button

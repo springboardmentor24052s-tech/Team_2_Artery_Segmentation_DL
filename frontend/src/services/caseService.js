@@ -1,147 +1,246 @@
-/**
- * Case Service (Provisional Endpoints)
- * 
- * Provides research case management methods.
- * In Milestone 1, operates with client-side mock store that synchronizes
- * across pages via CaseContext / localStorage.
- */
+import { apiClient } from './api';
+import { CASE_STATUS } from '../utils/constants';
 
-import { apiClient, IS_MOCK_MODE } from './api';
-import { INITIAL_MOCK_CASES } from '../mocks/mockCases';
-import { generateSyntheticCaseId } from '../utils/formatters';
+function mapBackendStatus(status) {
+  const normalized = String(status || 'pending')
+    .toLowerCase()
+    .replace(/[\s_]+/g, '');
 
-const STORAGE_KEY = 'arteryai_mock_cases';
+  if (normalized === 'completed') return CASE_STATUS.COMPLETED;
+  if (normalized === 'processing') return CASE_STATUS.PROCESSING;
+  if (normalized === 'uploaded') return CASE_STATUS.UPLOADED;
+  if (normalized === 'failed') return CASE_STATUS.FAILED;
+  if (normalized === 'awaitingupload') return CASE_STATUS.AWAITING_UPLOAD;
+  return CASE_STATUS.CREATED;
+}
 
-// Helper to get cases from localStorage or initial mock data
-function getStoredMockCases() {
-  const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored) {
-    try {
-      return JSON.parse(stored);
-    } catch {
-      return INITIAL_MOCK_CASES;
-    }
+function mapBackendCase(caseRecord) {
+  if (!caseRecord) return null;
+  const latestResult = caseRecord.latest_analysis?.result;
+
+  return {
+    id: String(caseRecord.case_id),
+    numericId: caseRecord.case_id,
+    name: caseRecord.case_name,
+    description: caseRecord.description || '',
+    notes: caseRecord.notes || '',
+    targetRegion: caseRecord.target_vessel || 'Unspecified',
+    imageType: '2D XCA Frame',
+    imageModality:
+      caseRecord.imaging_modality ||
+      'X-ray Coronary Angiography (2D XCA Frame)',
+    createdAt: caseRecord.created_at,
+    status: mapBackendStatus(caseRecord.status),
+    preprocessingStage: latestResult
+      ? 'PREPROCESSING_COMPLETED'
+      : 'NOT_UPLOADED',
+    file: latestResult?.file || null,
+    preprocessing: latestResult?.preprocessing || null,
+    segmentation:
+      latestResult?.caseSegmentation || latestResult?.segmentation || null,
+    geometryResults: latestResult?.geometryResults || null,
+    latestAnalysis: caseRecord.latest_analysis || null,
+    isSynthetic: false,
+  };
+}
+
+function mapFrontendStatus(status) {
+  const normalized = String(status || CASE_STATUS.CREATED)
+    .toLowerCase()
+    .replace(/[\s_]+/g, '');
+
+  if (normalized === 'completed') return 'completed';
+  if (normalized === 'processing') return 'processing';
+  if (normalized === 'uploaded') return 'uploaded';
+  if (normalized === 'failed') return 'failed';
+  if (normalized === 'awaitingupload') return 'awaiting_upload';
+  return 'pending';
+}
+
+function validateId(id, label) {
+  const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) {
+    throw new Error(`Invalid ${label} identifier: "${id}".`);
   }
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_MOCK_CASES));
-  return INITIAL_MOCK_CASES;
+  return numericId;
 }
-
-function saveStoredMockCases(cases) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(cases));
-}
-
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const caseService = {
-  /**
-   * Fetch all research cases
-   * Provisional Backend Route: GET /cases
-   */
   async getCases(filters = {}) {
-    if (IS_MOCK_MODE) {
-      await delay(250);
-      let cases = getStoredMockCases();
+    const response = await apiClient.get('/sql/cases');
+    let cases = (response.data || []).map(mapBackendCase);
 
-      if (filters.search) {
-        const query = filters.search.toLowerCase().trim();
-        cases = cases.filter(
-          (c) =>
-            c.id.toLowerCase().includes(query) ||
-            c.name.toLowerCase().includes(query) ||
-            c.targetRegion?.toLowerCase().includes(query)
-        );
-      }
-
-      if (filters.status && filters.status !== 'All') {
-        cases = cases.filter((c) => c.status === filters.status);
-      }
-
-      return cases;
+    if (filters.search) {
+      const query = filters.search.toLowerCase().trim();
+      cases = cases.filter(
+        (researchCase) =>
+          researchCase.id.toLowerCase().includes(query) ||
+          researchCase.name.toLowerCase().includes(query) ||
+          researchCase.targetRegion?.toLowerCase().includes(query)
+      );
     }
 
-    const response = await apiClient.get('/cases', { params: filters });
-    return response.data;
+    if (filters.status && filters.status !== 'All') {
+      cases = cases.filter((researchCase) => researchCase.status === filters.status);
+    }
+    return cases;
   },
 
-  /**
-   * Fetch case details by case ID
-   * Provisional Backend Route: GET /cases/:id
-   */
   async getCaseById(id) {
-    if (IS_MOCK_MODE) {
-      await delay(200);
-      const cases = getStoredMockCases();
-      const found = cases.find((c) => c.id === id);
-      if (!found) {
-        throw new Error(`Case with identifier "${id}" was not found.`);
-      }
-      return found;
-    }
-
-    const response = await apiClient.get(`/cases/${id}`);
-    return response.data;
+    const numericId = validateId(id, 'case');
+    const response = await apiClient.get(`/sql/cases/${numericId}`);
+    return mapBackendCase(response.data);
   },
 
-  /**
-   * Create a new research case
-   * Provisional Backend Route: POST /cases
-   */
   async createCase(caseData) {
-    if (IS_MOCK_MODE) {
-      await delay(400);
-      const existingCases = getStoredMockCases();
-      const newId = generateSyntheticCaseId(existingCases);
-
-      const newCase = {
-        id: newId,
-        name: caseData.name.trim(),
-        description: caseData.description?.trim() || 'No description provided.',
-        targetRegion: caseData.targetRegion || 'Full Coronary Tree (Unspecified)',
-        imageType: caseData.imageType || '2D XCA Frame',
-        imageModality: caseData.imageModality || 'X-ray Coronary Angiography (2D XCA Frame)',
-        createdAt: new Date().toISOString(),
-        status: 'Created',
-        preprocessingStage: 'NOT_UPLOADED',
-        file: null,
-        notes: caseData.notes?.trim() || 'Synthetically registered research case.',
-        isSynthetic: true,
-      };
-
-      const updated = [newCase, ...existingCases];
-      saveStoredMockCases(updated);
-      return newCase;
-    }
-
-    const response = await apiClient.post('/cases', caseData);
-    return response.data;
+    const payload = {
+      case_name: caseData.name.trim(),
+      imaging_modality:
+        caseData.imageModality ||
+        'X-ray Coronary Angiography (2D XCA Frame)',
+      target_vessel:
+        caseData.targetRegion || 'Full Coronary Tree (Unspecified)',
+      description: caseData.description || null,
+      notes: caseData.notes || null,
+      status: 'pending',
+    };
+    const response = await apiClient.post('/sql/cases', payload);
+    return mapBackendCase(response.data);
   },
 
-  /**
-   * Update case status or file attachment
-   * Provisional Backend Route: PATCH /cases/:id/status
-   */
   async updateCase(id, updates) {
-    if (IS_MOCK_MODE) {
-      await delay(300);
-      const cases = getStoredMockCases();
-      const index = cases.findIndex((c) => c.id === id);
-      if (index === -1) {
-        throw new Error(`Case ${id} not found.`);
-      }
-      cases[index] = { ...cases[index], ...updates };
-      saveStoredMockCases(cases);
-      return cases[index];
+    const numericId = validateId(id, 'case');
+    const supportedFields = new Set([
+      'name',
+      'imageModality',
+      'targetRegion',
+      'status',
+      'description',
+      'notes',
+    ]);
+    const unsupportedFields = Object.keys(updates).filter(
+      (field) => !supportedFields.has(field)
+    );
+    if (unsupportedFields.length > 0) {
+      throw new Error(
+        `The local case API does not support persisting: ${unsupportedFields.join(', ')}.`
+      );
     }
 
-    const response = await apiClient.patch(`/cases/${id}/status`, updates);
+    const payload = {};
+    if (updates.name !== undefined) payload.case_name = updates.name;
+    if (updates.imageModality !== undefined) {
+      payload.imaging_modality = updates.imageModality;
+    }
+    if (updates.targetRegion !== undefined) {
+      payload.target_vessel = updates.targetRegion;
+    }
+    if (updates.status !== undefined) {
+      payload.status = mapFrontendStatus(updates.status);
+    }
+    if (updates.description !== undefined) {
+      payload.description = updates.description;
+    }
+    if (updates.notes !== undefined) payload.notes = updates.notes;
+    if (Object.keys(payload).length === 0) {
+      throw new Error('No supported case fields were provided for update.');
+    }
+
+    const response = await apiClient.patch(`/sql/cases/${numericId}`, payload);
+    return mapBackendCase(response.data);
+  },
+
+  async deleteCase(id) {
+    const numericId = validateId(id, 'case');
+    await apiClient.delete(`/sql/cases/${numericId}`);
+  },
+
+  async getCaseAnalyses(caseId) {
+    const numericId = validateId(caseId, 'case');
+    const response = await apiClient.get(
+      `/sql/cases/${numericId}/analyses`
+    );
+    return response.data || [];
+  },
+
+  async getCaseAnalysis(caseId, analysisId) {
+    const numericCaseId = validateId(caseId, 'case');
+    const numericAnalysisId = validateId(analysisId, 'analysis');
+    const response = await apiClient.get(
+      `/sql/cases/${numericCaseId}/analyses/${numericAnalysisId}`
+    );
     return response.data;
   },
 
-  /**
-   * Reset mock cases back to default benchmark suite
-   */
-  resetMockData() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_MOCK_CASES));
-    return INITIAL_MOCK_CASES;
-  }
+  async downloadAnalysisReport(caseId, analysisId) {
+    const numericCaseId = validateId(caseId, 'case');
+    const numericAnalysisId = validateId(analysisId, 'analysis');
+
+    try {
+      const response = await apiClient.get(
+        `/sql/cases/${numericCaseId}/analyses/${numericAnalysisId}/report.pdf`,
+        {
+          responseType: 'blob',
+          headers: { Accept: 'application/pdf' },
+        }
+      );
+      if (!response.data?.size || response.headers['content-type'] !== 'application/pdf') {
+        throw new Error('The backend did not return a valid PDF report.');
+      }
+
+      const url = URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download =
+        `arteryai_case_${numericCaseId}_analysis_${numericAnalysisId}_report.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      if (error.data instanceof Blob) {
+        let payload = null;
+        try {
+          payload = JSON.parse(await error.data.text());
+        } catch {
+          payload = null;
+        }
+        if (typeof payload?.detail === 'string') {
+          throw new Error(payload.detail);
+        }
+      }
+      throw new Error(error.message || 'The PDF report could not be downloaded.');
+    }
+  },
+
+  async runGeometryAction(caseId, analysisId, operation, modelType) {
+    const numericCaseId = validateId(caseId, 'case');
+    const numericAnalysisId = validateId(analysisId, 'analysis');
+    const response = await apiClient.post(
+      `/sql/cases/${numericCaseId}/analyses/${numericAnalysisId}/geometry/${operation}`,
+      null,
+      { params: { model_type: modelType } }
+    );
+    return response.data;
+  },
+
+  async generateGradCam(caseId, analysisId, file) {
+    const numericCaseId = validateId(caseId, 'case');
+    const numericAnalysisId = validateId(analysisId, 'analysis');
+    if (!file) {
+      throw new Error('Select the original scan for Grad-CAM.');
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await apiClient.post(
+      `/sql/cases/${numericCaseId}/analyses/${numericAnalysisId}/explainability/gradcam`,
+      formData,
+      {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: 600000,
+      }
+    );
+    return response.data;
+  },
 };

@@ -1,56 +1,74 @@
-/**
- * Authentication Service (Provisional Endpoints)
- * 
- * In Milestone 1, this service operates in Demo Mode by default.
- * When a real authentication server is deployed, switch VITE_USE_MOCK=false
- * in .env to point to the backend endpoints.
- */
+import { apiClient, refreshAuthSession } from './api';
 
-import { apiClient, IS_MOCK_MODE } from './api';
-import { MOCK_USER } from '../mocks/mockCases';
+function storeTokenResponse(tokenResponse) {
+  const {
+    access_token,
+    refresh_token,
+    expires_in,
+  } = tokenResponse;
 
-// Simulated delay helper for realistic demo UX
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const expiresIn = Number(expires_in);
+  if (
+    !access_token ||
+    !refresh_token ||
+    !Number.isFinite(expiresIn) ||
+    expiresIn <= 0
+  ) {
+    throw new Error('The authentication server returned an invalid token response.');
+  }
+
+  localStorage.setItem('arteryai_auth_token', access_token);
+  localStorage.setItem('arteryai_refresh_token', refresh_token);
+  localStorage.setItem(
+    'arteryai_token_expires_at',
+    String(Date.now() + expiresIn * 1000)
+  );
+}
+
+function clearSession() {
+  localStorage.removeItem('arteryai_auth_token');
+  localStorage.removeItem('arteryai_refresh_token');
+  localStorage.removeItem('arteryai_token_expires_at');
+  localStorage.removeItem('arteryai_user');
+}
+
+async function refreshSession() {
+  const tokens = await refreshAuthSession();
+  if (!tokens) {
+    return null;
+  }
+
+  storeTokenResponse(tokens);
+  return tokens;
+}
 
 export const authService = {
-  /**
-   * Login user with credentials
-   * Provisional Backend Route: POST /auth/login
-   */
   async login({ email, password, rememberMe }) {
-    if (IS_MOCK_MODE) {
-      await delay(600); // simulate network latency
-      
-      // Accept demo credentials or any validly formatted email/password in demo mode
-      if (!email || !password) {
-        throw new Error('Please enter both email and password.');
-      }
-      
-      const user = {
-        ...MOCK_USER,
-        email: email.trim().toLowerCase(),
-      };
+    const normalizedEmail = email.trim().toLowerCase();
+    const response = await apiClient.post('/auth/login', {
+      email: normalizedEmail,
+      password,
+    });
 
-      const token = 'demo-jwt-token-arcade-research-milestone-1';
-      if (rememberMe) {
-        localStorage.setItem('arteryai_remember_email', email);
-      } else {
-        localStorage.removeItem('arteryai_remember_email');
-      }
+    storeTokenResponse(response.data);
 
-      localStorage.setItem('arteryai_auth_token', token);
-      localStorage.setItem('arteryai_user', JSON.stringify(user));
-
-      return { user, token };
+    if (rememberMe) {
+      localStorage.setItem('arteryai_remember_email', normalizedEmail);
+    } else {
+      localStorage.removeItem('arteryai_remember_email');
     }
 
-    // Real backend call
-    const response = await apiClient.post('/auth/login', { email, password });
-    if (response.data.token) {
-      localStorage.setItem('arteryai_auth_token', response.data.token);
-      localStorage.setItem('arteryai_user', JSON.stringify(response.data.user));
+    try {
+      const user = await this.getCurrentUser();
+      if (!user) {
+        throw new Error('Login succeeded, but the user profile could not be loaded.');
+      }
+
+      return { user, token: response.data.access_token, tokens: response.data };
+    } catch (error) {
+      clearSession();
+      throw error;
     }
-    return response.data;
   },
 
   /**
@@ -58,87 +76,63 @@ export const authService = {
    * Provisional Backend Route: POST /auth/register
    */
   async register({ fullName, email, password }) {
-    if (IS_MOCK_MODE) {
-      await delay(700);
-
-      const newUser = {
-        id: `usr-demo-${Date.now().toString().slice(-4)}`,
-        name: fullName.trim(),
-        email: email.trim().toLowerCase(),
-        role: 'Research Student / Investigator',
-        institution: 'Medical Research Department',
-        isDemoUser: true,
-      };
-
-      const token = 'demo-jwt-token-arcade-research-milestone-1';
-      localStorage.setItem('arteryai_auth_token', token);
-      localStorage.setItem('arteryai_user', JSON.stringify(newUser));
-
-      return { user: newUser, token };
-    }
-
     const response = await apiClient.post('/auth/register', {
-      fullName,
-      email,
+      name: fullName.trim(),
+      email: email.trim().toLowerCase(),
       password,
     });
-    return response.data;
+
+    const authenticatedSession = await this.login({
+      email,
+      password,
+      rememberMe: false,
+    });
+    return { ...authenticatedSession, registeredUser: response.data };
   },
 
-  /**
-   * Retrieve currently authenticated user session
-   * Provisional Backend Route: GET /auth/me
-   */
+  /** Retrieve the current authenticated profile from /users/me. */
   async getCurrentUser() {
-    if (IS_MOCK_MODE) {
-      const stored = localStorage.getItem('arteryai_user');
-      if (stored) {
-        try {
-          return JSON.parse(stored);
-        } catch {
-          return MOCK_USER;
-        }
+    let token = localStorage.getItem('arteryai_auth_token');
+    const expiresAt = Number(
+      localStorage.getItem('arteryai_token_expires_at') || 0
+    );
+
+    if (!token || (expiresAt && expiresAt <= Date.now())) {
+      try {
+        await refreshSession();
+        token = localStorage.getItem('arteryai_auth_token');
+      } catch {
+        clearSession();
+        return null;
       }
+    }
+
+    if (!token) {
       return null;
     }
 
-    const response = await apiClient.get('/auth/me');
-    return response.data.user;
-  },
-
-  /**
-   * Request password reset instructions
-   * Provisional Backend Route: POST /auth/forgot-password
-   */
-  async requestPasswordReset(email) {
-    if (IS_MOCK_MODE) {
-      await delay(500);
-      return {
-        success: true,
-        message: `In demo mode, password reset link is simulated for ${email}. When the email service is connected, an actual reset token will be dispatched.`,
-      };
-    }
-
-    const response = await apiClient.post('/auth/forgot-password', { email });
+    const response = await apiClient.get('/users/me');
+    localStorage.setItem('arteryai_user', JSON.stringify(response.data));
     return response.data;
   },
 
-  /**
-   * Terminate user session
-   * Provisional Backend Route: POST /auth/logout
-   */
-  async logout() {
-    if (IS_MOCK_MODE) {
-      localStorage.removeItem('arteryai_auth_token');
-      localStorage.removeItem('arteryai_user');
-      return true;
-    }
+  async requestPasswordReset() {
+    throw new Error(
+      'Password reset is not published by the deployed authentication API.'
+    );
+  },
 
+  /** Revoke the refresh token and clear local session data. */
+  async logout() {
+    const refreshToken = localStorage.getItem('arteryai_refresh_token');
     try {
-      await apiClient.post('/auth/logout');
+      if (refreshToken) {
+        await apiClient.post('/auth/logout', {
+          refresh_token: refreshToken,
+        });
+      }
     } finally {
-      localStorage.removeItem('arteryai_auth_token');
-      localStorage.removeItem('arteryai_user');
+      clearSession();
     }
     return true;
   },

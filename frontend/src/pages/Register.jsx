@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, Mail, Lock, UserPlus, AlertCircle, Sparkles } from 'lucide-react';
+import { User, Mail, Lock, UserPlus, AlertCircle } from 'lucide-react';
 import FormInput from '../components/FormInput';
 import Button from '../components/Button';
 import { useAuth } from '../context/AuthContext';
@@ -47,8 +47,8 @@ export default function Register() {
 
     if (!formData.password) {
       newErrors.password = 'Password is required.';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters.';
+    } else if (formData.password.length < 8) {
+      newErrors.password = 'Password must be at least 8 characters.';
     }
 
     if (!formData.confirmPassword) {
@@ -135,12 +135,12 @@ export default function Register() {
           id="reg-password"
           name="password"
           type="password"
-          placeholder="Minimum 6 characters"
+          placeholder="Minimum 8 characters"
           icon={Lock}
           value={formData.password}
           onChange={handleChange}
           error={errors.password}
-          helperText="Must be at least 6 characters"
+          helperText="Must be at least 8 characters"
           required
           autoComplete="new-password"
         />

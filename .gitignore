@@ -18,8 +18,14 @@ env/
 
 # Dataset and uploaded images
 backend/app/data/
+backend/data/
 uploads/
 backend/uploads/
+
+# Local SQLite databases
+*.db
+*.sqlite
+*.sqlite3
 
 # Generated results and experiments
 results/

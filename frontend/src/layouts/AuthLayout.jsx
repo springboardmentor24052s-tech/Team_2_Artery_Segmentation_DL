@@ -1,8 +1,9 @@
 import React from 'react';
 import { Outlet, Link } from 'react-router-dom';
-import { HeartPulse, ShieldAlert, Sparkles } from 'lucide-react';
+import { HeartPulse, ShieldAlert } from 'lucide-react';
 import { APP_NAME, PROJECT_TITLE } from '../utils/constants';
 import DemoBadge from '../components/DemoBadge';
+import ThemeToggle from '../components/ThemeToggle';
 
 export default function AuthLayout() {
   return (
@@ -24,7 +25,10 @@ export default function AuthLayout() {
           </div>
         </Link>
 
-        <DemoBadge />
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <DemoBadge />
+        </div>
       </header>
 
       {/* Main card container */}

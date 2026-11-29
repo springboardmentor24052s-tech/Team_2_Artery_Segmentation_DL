@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 
 import Button from '../components/Button';
+import ProtectedArtifactImage from '../components/ProtectedArtifactImage';
 import { useCases } from '../context/CaseContext';
 import { UPLOAD_CONFIG } from '../utils/constants';
 import { formatBytes } from '../utils/formatters';
@@ -127,6 +128,26 @@ const downloadGeometryCsv = (geometry, results, fallbackImageId) => {
   link.click();
   document.body.removeChild(link);
 
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+const downloadGeometryJson = (report, fallbackImageId) => {
+  if (!report || typeof report !== 'object') return;
+
+  const blob = new Blob([JSON.stringify(report, null, 2)], {
+    type: 'application/json;charset=utf-8;',
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const imageId = String(
+    report.image_id || report.imageId || fallbackImageId || 'case'
+  ).replace(/[^a-zA-Z0-9_-]/g, '_');
+
+  link.href = url;
+  link.download = `${imageId}_stenosis_research_report.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
@@ -466,6 +487,18 @@ export default function UploadScan() {
             <strong>{uploadResult.caseId || selectedCaseId}</strong>.
           </p>
 
+          {uploadResult.persistenceWarning && (
+            <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-3">
+              {uploadResult.persistenceWarning}
+            </p>
+          )}
+
+          {uploadResult.geometryWarning && (
+            <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-3">
+              Geometry or localization follow-up failed: {uploadResult.geometryWarning}
+            </p>
+          )}
+
           <p className="text-xs font-semibold text-emerald-800">
             Model used: {uploadResult.segmentation.model ||
               (isStenosis
@@ -497,6 +530,24 @@ export default function UploadScan() {
               </p>
             </div>
 
+            {originalPreview && uploadResult.maskUrl && (
+              <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-3">
+                <h3 className="text-sm font-semibold text-slate-800">
+                  {isStenosis
+                    ? 'Attention U-Net V4 Segmentation Overlay'
+                    : 'Syntax U-Net Segmentation Overlay'}
+                </h3>
+                <ProtectedArtifactImage
+                  src={uploadResult.overlayUrl || uploadResult.maskUrl}
+                  alt="Predicted segmentation overlay"
+                  className="w-full max-w-[600px] aspect-square object-contain mx-auto rounded-lg bg-black"
+                />
+                <p className="text-xs text-slate-500">
+                  Red highlights the predicted foreground from the selected model.
+                </p>
+              </div>
+            )}
+
             {/* SEGMENTATION MASK */}
             <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-3">
               <h3 className="text-sm font-semibold text-slate-800">
@@ -505,13 +556,10 @@ export default function UploadScan() {
                   : 'Artery Segmentation Mask'}
               </h3>
 
-              <img
+              <ProtectedArtifactImage
                 src={uploadResult.maskUrl}
                 alt="Predicted segmentation mask"
                 className="w-full aspect-square object-contain bg-black rounded-lg"
-                onError={() =>
-                  setError('Unable to load the generated segmentation mask.')
-                }
               />
 
               <p className="text-xs text-slate-500">
@@ -528,13 +576,10 @@ export default function UploadScan() {
                 Stenosis Segmentation Mask — Attention U-Net V4
               </h3>
 
-              <img
+              <ProtectedArtifactImage
                 src={uploadResult.stenosisMaskUrl}
                 alt="Stenosis segmentation mask"
                 className="w-full max-h-96 object-contain bg-black rounded-lg"
-                onError={() =>
-                  setError('Unable to load the stenosis segmentation mask.')
-                }
               />
 
               <p className="text-xs text-slate-500">
@@ -550,13 +595,10 @@ export default function UploadScan() {
                 Stenosis Candidate Localization
               </h3>
 
-              <img
+              <ProtectedArtifactImage
                 src={uploadResult.localizedImageUrl}
                 alt="Localized stenosis candidates"
                 className="w-full max-h-96 object-contain bg-black rounded-lg"
-                onError={() =>
-                  setError('Unable to load the localized candidate image.')
-                }
               />
 
               <p className="text-xs text-slate-500">
@@ -572,7 +614,7 @@ export default function UploadScan() {
                 Stenosis Probability Map
               </h3>
 
-              <img
+              <ProtectedArtifactImage
                 src={uploadResult.probabilityMapUrl}
                 alt="Stenosis probability map"
                 className="w-full max-h-96 object-contain bg-black rounded-lg"
@@ -609,15 +651,19 @@ export default function UploadScan() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3 shrink-0">
-                      {geometryAnalysis.reportUrl && (
-                        <a
-                          href={geometryAnalysis.reportUrl}
-                          target="_blank"
-                          rel="noreferrer"
+                      {geometryAnalysis.results.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            downloadGeometryJson(
+                              geometryAnalysis,
+                              uploadResult.segmentation?.imageId
+                            )
+                          }
                           className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline"
                         >
-                          View JSON Report
-                        </a>
+                          Download JSON Report
+                        </button>
                       )}
 
                       <button
@@ -633,7 +679,7 @@ export default function UploadScan() {
                           downloadGeometryCsv(
                             geometry,
                             results,
-                            uploadResult.segmentation?.image_id
+                            uploadResult.segmentation?.imageId
                           );
                         }}
                         disabled={
@@ -885,9 +931,11 @@ export default function UploadScan() {
               </p>
 
               <p className="text-lg font-bold text-slate-800 mt-1">
-                {uploadResult.segmentation.image_dimensions?.width}
+                {(uploadResult.segmentation.imageDimensions ||
+                  uploadResult.segmentation.image_dimensions)?.width}
                 {' × '}
-                {uploadResult.segmentation.image_dimensions?.height}
+                {(uploadResult.segmentation.imageDimensions ||
+                  uploadResult.segmentation.image_dimensions)?.height}
               </p>
             </div>
 
@@ -897,7 +945,8 @@ export default function UploadScan() {
               </p>
 
               <p className="text-lg font-bold text-slate-800 mt-1">
-                {uploadResult.segmentation.foreground_pixels?.toLocaleString?.() || '—'}
+                {(uploadResult.segmentation.foregroundPixels ??
+                  uploadResult.segmentation.foreground_pixels)?.toLocaleString?.() || '—'}
               </p>
             </div>
 
@@ -906,7 +955,9 @@ export default function UploadScan() {
           {/* IMAGE ID */}
           <div className="text-xs text-slate-600 break-all">
             <strong>Image ID:</strong>{' '}
-            {uploadResult.segmentation.image_id || 'Not available'}
+            {uploadResult.segmentation.imageId ||
+              uploadResult.segmentation.image_id ||
+              'Not available'}
           </div>
 
           {/* ACTION BUTTONS */}

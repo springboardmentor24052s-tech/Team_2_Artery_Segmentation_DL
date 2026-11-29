@@ -13,7 +13,8 @@ The frontend is designed to integrate with a backend API that handles image proc
 - Image Upload: Provides an interface for selecting angiography images for processing.
 - Processing Status: Displays the available status of image-processing tasks.
 - Segmentation Results: Provides a UI for viewing segmentation outputs when available.
-- Mock/Demo Data: Supports demonstration using sample data where configured.
+- A mock-case data module and mock-mode flag exist in the source, but the
+  current API service flow does not consume them.
 - Responsive UI: Designed to work across different screen sizes.
 - Reusable Components: Uses reusable UI components to maintain consistency across pages.
 
@@ -67,16 +68,20 @@ npm install
 
 7. Environment Configuration
 
-Create a local .env file based on .env.example, if the project uses these variables.
+Create a local `.env.local` file based on `.env.example` when the example values
+need to be changed.
 
 Example configuration:
 
-VITE_API_BASE_URL=http://localhost:8000
-VITE_USE_MOCK=true
-VITE_SUPPORTED_IMAGE_FORMATS=jpg,jpeg,png
-VITE_MAX_UPLOAD_SIZE_MB=10
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000/api/v1
+VITE_BACKEND_URL=http://127.0.0.1:8000
+VITE_USE_MOCK=false
+VITE_SUPPORTED_IMAGE_FORMATS=.png,.jpg,.jpeg
+VITE_MAX_UPLOAD_SIZE_MB=25
+```
 
-Adjust the values according to your actual implementation and backend configuration. Do not commit private credentials or secrets.
+The backend signing secret must never be placed in frontend environment variables.
 
 8. Run the Application
 
@@ -90,19 +95,17 @@ http://localhost:5173
 
 9. Mock and Demo Mode
 
-If mock mode is implemented, the frontend can use sample case data to demonstrate the interface before the backend integration is complete.
-
-The mock mode may be configured through VITE_USE_MOCK, depending on how the application reads that variable.
-
-Mock data is for development and demonstration purposes only. It must not be presented as a real patient result or actual model prediction.
+`VITE_USE_MOCK` is present as a configuration flag, but no current service
+uses the exported mock-mode value and `mockCases.js` is not wired into the
+active account/case/analysis flow. Keep it false. Local workflows use the
+backend API, and the application does not substitute sample predictions when
+a model or checkpoint is unavailable.
 
 10. Backend Integration
 
-The frontend is intended to communicate with backend APIs for image upload, case management, processing status, and segmentation results.
-
-The API base URL can be configured using VITE_API_BASE_URL if supported by the application.
-
-Backend endpoints and response formats should be confirmed with the backend team. Any integration that is not yet available should be documented as planned rather than implemented.
+The frontend communicates with the local FastAPI backend for authentication,
+case management, image uploads, persisted analyses, and protected artifacts.
+See the repository-root `README.md` for the local startup instructions.
 
 11. Build the Application
 
@@ -126,7 +129,9 @@ npm run preview
 
 13. Project Status
 
-The frontend is being developed as part of the Infosys Springboard internship project. Features and backend integrations may evolve as development progresses.
+The frontend is part of the local ArteryAI research/demo application. See the
+repository-root `README.md` and `TESTING_AND_VALIDATION.md` for current
+implementation status and verification evidence.
 
 This frontend is intended for project development and demonstration. Its interface does not independently provide a clinically validated diagnosis.
 

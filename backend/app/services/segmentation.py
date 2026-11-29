@@ -1,5 +1,6 @@
 
 from pathlib import Path
+from threading import Lock
 
 import cv2
 import numpy as np
@@ -230,15 +231,18 @@ def load_trained_model(model_class, checkpoint_path):
     return trained_model
 
 
-syntax_model = load_trained_model(
-    UNet,
-    SYNTAX_MODEL_PATH
-)
+_loaded_models = {}
+_model_lock = Lock()
 
-stenosis_model = load_trained_model(
-    AttentionUNet,
-    STENOSIS_MODEL_PATH
-)
+
+def _get_model(model_class, checkpoint_path, model_name):
+    with _model_lock:
+        if model_name not in _loaded_models:
+            _loaded_models[model_name] = load_trained_model(
+                model_class,
+                checkpoint_path,
+            )
+        return _loaded_models[model_name]
 
 
 # --------------------------------------------------
@@ -335,6 +339,12 @@ def run_prediction(image_path, trained_model, threshold):
         "mask": binary_mask,
         "probability_map": probability_map,
         "original_image": image,
+        "preprocessing": {
+            "grayscale_image": image,
+            "normalized_image": tensor[0, 0].cpu().numpy(),
+            "model_input_shape": list(tensor.shape),
+            "normalization": "uint8_divided_by_255",
+        },
         "height": height,
         "width": width
     }
@@ -345,18 +355,20 @@ def run_prediction(image_path, trained_model, threshold):
 # --------------------------------------------------
 
 def predict_segmentation(image_path):
-
     return run_prediction(
         image_path,
-        syntax_model,
+        _get_model(UNet, SYNTAX_MODEL_PATH, "syntax"),
         SYNTAX_THRESHOLD
     )
 
 
 def predict_stenosis(image_path):
-
     return run_prediction(
         image_path,
-        stenosis_model,
+        get_stenosis_model(),
         STENOSIS_THRESHOLD
     )
+
+
+def get_stenosis_model():
+    return _get_model(AttentionUNet, STENOSIS_MODEL_PATH, "stenosis")
