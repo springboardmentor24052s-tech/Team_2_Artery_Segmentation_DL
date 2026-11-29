@@ -141,7 +141,7 @@ Back up the database, uploads, and result files together. See
 | [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) | Windows setup, startup, LAN cautions, and troubleshooting |
 | [TESTING_AND_VALIDATION.md](./TESTING_AND_VALIDATION.md) | Commands and verified/unverified test evidence |
 | [PROJECT_COMPLETION_REPORT.md](./PROJECT_COMPLETION_REPORT.md) | Completion status and known blockers |
-| [VIVA_PREPARATION.md](./VIVA_PREPARATION.md) | Project explanation and viva questions |
+| [Viva preparation section](./COMPLETE_PROJECT_DOCUMENTATION.md#doc-viva-preparation-md) | Project explanation and viva questions |
 
 Existing focused guides: [LOCAL_SETUP.md](./LOCAL_SETUP.md),
 [DATABASE_GUIDE.md](./DATABASE_GUIDE.md), and

@@ -237,7 +237,7 @@ The requested root documentation has been added or updated:
 - `DEPLOYMENT_GUIDE.md`
 - `TESTING_AND_VALIDATION.md`
 - `PROJECT_COMPLETION_REPORT.md`
-- `VIVA_PREPARATION.md`
+- Viva preparation material is included in the [consolidated project documentation](./COMPLETE_PROJECT_DOCUMENTATION.md#doc-viva-preparation-md).
 
 The existing `PROJECT_AUDIT.md`, `LOCAL_SETUP.md`, `DATABASE_GUIDE.md`,
 `PDF_REPORT_GUIDE.md`, and frontend README were also reconciled with the
