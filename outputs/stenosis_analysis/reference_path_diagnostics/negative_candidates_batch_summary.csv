@@ -1,0 +1,35 @@
+image,syntax_image,candidate_id,candidate_diameter_px,old_reference_diameter_px,old_narrowing_percent,total_paths,valid_reference_paths,path1_reference_px,path2_reference_px,combined_reference_px,experimental_narrowing_percent,diagnostic_status
+9.png,26.png,2.0,8.246,8.0,-3.08,2,1,8.595241580617241,,,,Manual review - path count or reference issue
+11.png,32.png,2.0,14.0,12.649,-10.68,2,1,16.0,,,,Manual review - path count or reference issue
+12.png,34.png,2.0,11.662,10.0,-16.62,2,2,10.0,13.111328169932218,11.555664084966109,-0.9202060067861837,Two-path estimate - review required
+18.png,46.png,1.0,11.831,10.198,-16.01,4,3,10.0,10.0,,,Manual review - path count or reference issue
+21.png,52.png,2.0,14.896,14.0,-6.4,2,2,14.560219778561036,12.155507215182059,13.357863496871548,-11.514839206798966,Two-path estimate - review required
+23.png,58.png,1.0,14.0,7.211,-94.15,4,3,8.246211251235321,18.0,,,Manual review - path count or reference issue
+29.png,70.png,1.0,10.198,10.0,-1.98,2,2,14.0,10.0,12.0,15.016666666666664,Two-path estimate - review required
+38.png,90.png,3.0,16.0,12.806,-24.94,2,2,9.857300762134084,14.351177701145993,12.104239231640038,-32.18509394771863,Two-path estimate - review required
+39.png,92.png,2.0,12.325,10.0,-23.25,2,2,11.042019056626884,8.714776642118863,9.878397849372874,-24.767195935345395,Two-path estimate - review required
+42.png,98.png,1.0,13.416,12.0,-11.8,2,2,14.0,11.313708498984761,12.65685424949238,-5.9979022871189915,Two-path estimate - review required
+42.png,98.png,3.0,12.166,12.0,-1.38,2,2,13.416407864998739,10.770329614269007,12.093368739633874,-0.6005874949309222,Two-path estimate - review required
+43.png,100.png,1.0,12.0,6.0,-100.0,2,2,12.649110640673518,8.0,10.32455532033676,-16.22776601683792,Two-path estimate - review required
+47.png,110.png,1.0,12.166,10.0,-21.66,2,1,11.661903789690601,,,,Manual review - path count or reference issue
+47.png,110.png,2.0,12.166,11.662,-4.32,2,1,11.042019056626884,,,,Manual review - path count or reference issue
+47.png,110.png,3.0,12.0,11.662,-2.9,2,0,,,,,Manual review - path count or reference issue
+48.png,112.png,1.0,14.0,12.649,-10.68,2,2,14.0,16.0,15.0,6.666666666666667,Two-path estimate - review required
+60.png,138.png,3.0,8.944,8.0,-11.8,2,2,7.211102550927978,8.246211251235321,7.728656901081649,-15.725152694360913,Two-path estimate - review required
+65.png,148.png,2.0,14.56,8.944,-62.79,2,1,14.142135623730951,,,,Manual review - path count or reference issue
+67.png,154.png,1.0,16.971,15.232,-11.42,2,2,14.826875656791888,22.0,18.413437828395942,7.833615003557419,Two-path estimate - review required
+68.png,156.png,1.0,16.0,15.62,-2.43,2,2,18.0,15.426022781770563,16.71301139088528,4.266205378607795,Two-path estimate - review required
+73.png,166.png,3.0,8.944,6.0,-49.07,2,2,12.0,11.042019056626884,11.521009528313442,22.367914217762905,Two-path estimate - review required
+82.png,186.png,1.0,10.77,10.0,-7.7,2,1,11.8309518948453,,,,Manual review - path count or reference issue
+88.png,200.png,1.0,8.485,7.211,-17.67,4,4,6.767828935632369,6.324555320336759,,,Manual review - path count or reference issue
+89.png,202.png,2.0,10.77,8.246,-30.61,2,2,14.0,11.661903789690601,12.8309518948453,16.06234604989258,Two-path estimate - review required
+99.png,224.png,2.0,12.0,11.662,-2.9,2,1,18.0,,,,Manual review - path count or reference issue
+100.png,226.png,1.0,10.77,10.0,-7.7,2,2,11.661903789690601,13.416407864998739,12.53915582734467,14.109050495142561,Two-path estimate - review required
+101.png,228.png,1.0,12.649,12.166,-3.98,2,2,13.03275925283613,16.79021499655285,14.91148712469449,15.172779923121487,Two-path estimate - review required
+105.png,236.png,1.0,11.662,8.246,-41.42,2,2,13.03275925283613,17.88854381999832,15.460651536417224,24.569802426951952,Two-path estimate - review required
+105.png,236.png,2.0,10.77,8.0,-34.63,2,2,8.94427190999916,8.0,8.47213595499958,-27.12260588363674,Two-path estimate - review required
+107.png,240.png,5.0,12.0,10.0,-20.0,2,2,16.73149262547389,12.806248474865697,14.768870550169794,18.748018277795527,Two-path estimate - review required
+114.png,262.png,1.0,10.0,8.944,-11.8,2,1,14.142135623730951,,,,Manual review - path count or reference issue
+114.png,262.png,3.0,11.488,9.472,-21.28,2,0,,,,,Manual review - path count or reference issue
+116.png,270.png,2.0,16.0,12.806,-24.94,1,1,18.055385138137417,,,,Manual review - path count or reference issue
+122.png,294.png,2.0,12.166,12.0,-1.38,2,2,18.0,10.770329614269007,14.385164807134505,15.426759699227647,Two-path estimate - review required

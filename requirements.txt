@@ -8,3 +8,6 @@ scikit-learn
 torch 
 torchvision
 pycocotools
+scipy
+ultralytics
+streamlit

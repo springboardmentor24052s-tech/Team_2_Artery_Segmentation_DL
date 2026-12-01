@@ -1,0 +1,378 @@
+image,syntax_image,candidate_id,class_id,confidence,x1,y1,x2,y2,stenosis_diameter_px,reference_diameter_px,narrowing_percentage,severity,measurement_status
+1.png,3.png,1.0,0.0,0.546342,218.0,219.0,275.0,298.0,,,,Not measurable,Branch junction - manual review
+1.png,3.png,2.0,0.0,0.291334,170.0,121.0,222.0,137.0,,,,Not measurable,Branch junction - manual review
+2.png,7.png,1.0,0.0,0.645511,286.0,152.0,350.0,220.0,,,,Not measurable,Branch junction - manual review
+2.png,7.png,2.0,0.0,0.381308,182.0,138.0,224.0,155.0,10.0,13.416,25.46,Mild,Experimental estimate - requires validation
+2.png,7.png,3.0,0.0,0.255262,181.0,137.0,268.0,159.0,10.0,16.308,38.68,Mild,Experimental estimate - requires validation
+3.png,11.png,1.0,0.0,0.289547,318.0,95.0,406.0,223.0,,,,Not measurable,Branch junction - manual review
+4.png,14.png,1.0,0.0,0.545769,133.0,101.0,197.0,163.0,10.77,19.698,45.32,Mild,Experimental estimate - requires validation
+5.png,17.png,1.0,0.0,0.759903,169.0,77.0,256.0,196.0,,,,Not measurable,Branch junction - manual review
+6.png,20.png,1.0,0.0,0.333855,163.0,1.0,213.0,47.0,,,,Not measurable,Branch junction - manual review
+6.png,20.png,2.0,0.0,0.308794,89.0,44.0,152.0,86.0,,,,Not measurable,Branch junction - manual review
+7.png,22.png,1.0,0.0,0.698771,116.0,123.0,215.0,244.0,10.77,12.166,11.47,Minimal,Experimental estimate - requires validation
+7.png,22.png,2.0,0.0,0.352728,91.0,256.0,121.0,352.0,10.0,10.77,7.15,Minimal,Experimental estimate - requires validation
+7.png,22.png,3.0,0.0,0.310464,196.0,316.0,257.0,352.0,,,,Not measurable,Branch junction - manual review
+8.png,24.png,1.0,0.0,0.484689,256.0,165.0,311.0,225.0,,,,Not measurable,Branch junction - manual review
+8.png,24.png,2.0,0.0,0.344586,160.0,76.0,223.0,89.0,6.325,10.0,36.75,Mild,Experimental estimate - requires validation
+8.png,24.png,3.0,0.0,0.270065,151.0,90.0,242.0,151.0,,,,Not measurable,Branch junction - manual review
+9.png,26.png,1.0,0.0,0.680088,92.0,116.0,151.0,157.0,8.0,10.0,20.0,Minimal,Experimental estimate - requires validation
+9.png,26.png,2.0,0.0,0.324882,51.0,114.0,154.0,282.0,8.246,8.0,-3.08,No narrowing estimate,Candidate diameter exceeds reference
+10.png,28.png,1.0,0.0,0.474698,193.0,229.0,268.0,285.0,16.125,26.0,37.98,Mild,Experimental estimate - requires validation
+11.png,32.png,1.0,0.0,0.441072,157.0,289.0,189.0,370.0,,,,Not measurable,Branch junction - manual review
+11.png,32.png,2.0,0.0,0.403064,166.0,103.0,223.0,127.0,14.0,12.649,-10.68,No narrowing estimate,Candidate diameter exceeds reference
+11.png,32.png,3.0,0.0,0.365188,194.0,167.0,227.0,181.0,8.0,12.649,36.75,Mild,Experimental estimate - requires validation
+12.png,34.png,1.0,0.0,0.780575,63.0,257.0,106.0,356.0,10.0,10.77,7.15,Minimal,Experimental estimate - requires validation
+12.png,34.png,2.0,0.0,0.664493,97.0,187.0,210.0,261.0,11.662,10.0,-16.62,No narrowing estimate,Candidate diameter exceeds reference
+13.png,36.png,1.0,0.0,0.661726,146.0,184.0,224.0,279.0,12.083,14.0,13.69,Minimal,Experimental estimate - requires validation
+14.png,38.png,1.0,0.0,0.497142,145.0,249.0,239.0,447.0,,,,Not measurable,Branch junction - manual review
+14.png,38.png,2.0,0.0,0.48615,149.0,254.0,202.0,330.0,,,,Not measurable,Branch junction - manual review
+15.png,40.png,1.0,0.0,0.696043,176.0,122.0,226.0,175.0,,,,Not measurable,Branch junction - manual review
+15.png,40.png,2.0,0.0,0.42754,299.0,124.0,325.0,147.0,,,,Not measurable,Insufficient candidate centerline
+15.png,40.png,3.0,0.0,0.371426,235.0,177.0,272.0,248.0,,,,Not measurable,Branch junction - manual review
+16.png,42.png,1.0,0.0,0.770477,212.0,116.0,250.0,169.0,,,,Not measurable,Branch junction - manual review
+17.png,44.png,1.0,0.0,0.342364,381.0,276.0,404.0,313.0,,,,Not measurable,Branch junction - manual review
+17.png,44.png,2.0,0.0,0.317889,355.0,317.0,386.0,362.0,8.0,8.0,0.0,Minimal,Experimental estimate - requires validation
+17.png,44.png,3.0,0.0,0.271897,335.0,175.0,404.0,262.0,8.0,8.246,2.99,Minimal,Experimental estimate - requires validation
+18.png,46.png,1.0,0.0,0.617407,122.0,105.0,165.0,150.0,11.831,10.198,-16.01,No narrowing estimate,Candidate diameter exceeds reference
+19.png,48.png,1.0,0.0,0.7464,173.0,58.0,255.0,99.0,11.662,12.649,7.8,Minimal,Experimental estimate - requires validation
+19.png,48.png,2.0,0.0,0.29096,117.0,30.0,165.0,57.0,13.416,16.0,16.15,Minimal,Experimental estimate - requires validation
+20.png,50.png,1.0,0.0,0.322532,243.0,197.0,360.0,261.0,6.0,7.211,16.79,Minimal,Experimental estimate - requires validation
+21.png,52.png,1.0,0.0,0.522153,139.0,326.0,187.0,388.0,12.806,14.56,12.05,Minimal,Experimental estimate - requires validation
+21.png,52.png,2.0,0.0,0.325447,113.0,223.0,146.0,287.0,14.896,14.0,-6.4,No narrowing estimate,Candidate diameter exceeds reference
+22.png,56.png,1.0,0.0,0.651173,254.0,184.0,301.0,257.0,,,,Not measurable,Branch junction - manual review
+23.png,58.png,1.0,0.0,0.677189,256.0,138.0,300.0,280.0,14.0,7.211,-94.15,No narrowing estimate,Candidate diameter exceeds reference
+24.png,60.png,1.0,0.0,0.643799,136.0,184.0,209.0,244.0,14.0,17.889,21.74,Minimal,Experimental estimate - requires validation
+25.png,62.png,1.0,0.0,0.368663,132.0,147.0,197.0,213.0,,,,Not measurable,Branch junction - manual review
+25.png,62.png,2.0,0.0,0.302312,137.0,136.0,208.0,161.0,,,,Not measurable,Branch junction - manual review
+26.png,64.png,1.0,0.0,0.43791,262.0,190.0,284.0,345.0,8.0,8.0,0.0,Minimal,Experimental estimate - requires validation
+27.png,66.png,1.0,0.0,0.432515,145.0,198.0,204.0,291.0,8.246,10.0,17.54,Minimal,Experimental estimate - requires validation
+28.png,68.png,1.0,0.0,0.56629,196.0,95.0,255.0,218.0,,,,Not measurable,Branch junction - manual review
+28.png,68.png,2.0,0.0,0.547666,221.0,104.0,306.0,187.0,,,,Not measurable,Branch junction - manual review
+29.png,70.png,1.0,0.0,0.649581,81.0,114.0,196.0,207.0,10.198,10.0,-1.98,No narrowing estimate,Candidate diameter exceeds reference
+29.png,70.png,2.0,0.0,0.590645,118.0,114.0,190.0,156.0,10.0,14.0,28.57,Mild,Experimental estimate - requires validation
+29.png,70.png,3.0,0.0,0.257249,91.0,294.0,140.0,343.0,,,,Not measurable,Branch junction - manual review
+30.png,72.png,1.0,0.0,0.425086,69.0,171.0,117.0,207.0,,,,Not measurable,Branch junction - manual review
+30.png,72.png,2.0,0.0,0.304958,93.0,125.0,210.0,199.0,,,,Not measurable,Branch junction - manual review
+31.png,74.png,1.0,0.0,0.483174,134.0,126.0,188.0,143.0,8.0,11.662,31.4,Mild,Experimental estimate - requires validation
+31.png,74.png,2.0,0.0,0.266463,265.0,301.0,286.0,356.0,,,,Not measurable,Insufficient candidate centerline
+32.png,76.png,1.0,0.0,0.534972,38.0,315.0,82.0,400.0,10.0,10.0,0.0,Minimal,Experimental estimate - requires validation
+32.png,76.png,2.0,0.0,0.50685,97.0,225.0,167.0,287.0,10.198,11.662,12.55,Minimal,Experimental estimate - requires validation
+32.png,76.png,3.0,0.0,0.280884,372.0,134.0,438.0,175.0,,,,Not measurable,Insufficient candidate centerline
+32.png,76.png,4.0,0.0,0.269125,64.0,444.0,114.0,474.0,8.0,10.0,20.0,Minimal,Experimental estimate - requires validation
+33.png,80.png,1.0,0.0,0.349589,173.0,54.0,229.0,78.0,12.0,12.649,5.13,Minimal,Experimental estimate - requires validation
+33.png,80.png,2.0,0.0,0.318946,130.0,135.0,174.0,222.0,,,,Not measurable,Branch junction - manual review
+34.png,82.png,1.0,0.0,0.529481,199.0,202.0,249.0,248.0,13.416,13.416,0.0,Minimal,Experimental estimate - requires validation
+34.png,82.png,2.0,0.0,0.458795,205.0,90.0,259.0,145.0,,,,Not measurable,Branch junction - manual review
+34.png,82.png,3.0,0.0,0.347509,184.0,145.0,221.0,175.0,,,,Not measurable,Branch junction - manual review
+35.png,84.png,1.0,0.0,0.70015,147.0,77.0,219.0,176.0,,,,Not measurable,Branch junction - manual review
+36.png,86.png,1.0,0.0,0.404542,70.0,123.0,155.0,223.0,12.649,16.0,20.94,Minimal,Experimental estimate - requires validation
+36.png,86.png,2.0,0.0,0.367201,70.0,236.0,107.0,283.0,14.0,14.422,2.93,Minimal,Experimental estimate - requires validation
+38.png,90.png,1.0,0.0,0.36141,294.0,252.0,351.0,346.0,8.944,10.0,10.56,Minimal,Experimental estimate - requires validation
+38.png,90.png,2.0,0.0,0.265446,217.0,89.0,270.0,107.0,8.246,12.728,35.21,Mild,Experimental estimate - requires validation
+38.png,90.png,3.0,0.0,0.259008,144.0,91.0,191.0,111.0,16.0,12.806,-24.94,No narrowing estimate,Candidate diameter exceeds reference
+39.png,92.png,1.0,0.0,0.478715,248.0,217.0,301.0,263.0,8.485,10.0,15.15,Minimal,Experimental estimate - requires validation
+39.png,92.png,2.0,0.0,0.374456,217.0,199.0,248.0,222.0,12.325,10.0,-23.25,No narrowing estimate,Candidate diameter exceeds reference
+39.png,92.png,3.0,0.0,0.355491,214.0,163.0,248.0,176.0,,,,Not measurable,Branch junction - manual review
+39.png,92.png,4.0,0.0,0.301208,248.0,162.0,333.0,203.0,8.944,10.0,10.56,Minimal,Experimental estimate - requires validation
+40.png,94.png,1.0,0.0,0.534712,264.0,153.0,307.0,191.0,8.944,8.944,0.0,Minimal,Experimental estimate - requires validation
+40.png,94.png,2.0,0.0,0.326083,263.0,149.0,331.0,224.0,8.944,8.944,0.0,Minimal,Experimental estimate - requires validation
+41.png,96.png,1.0,0.0,0.51851,109.0,138.0,163.0,312.0,10.198,10.77,5.31,Minimal,Experimental estimate - requires validation
+41.png,96.png,2.0,0.0,0.353456,108.0,210.0,208.0,340.0,8.944,10.77,16.95,Minimal,Experimental estimate - requires validation
+42.png,98.png,1.0,0.0,0.44405,105.0,129.0,158.0,233.0,13.416,12.0,-11.8,No narrowing estimate,Candidate diameter exceeds reference
+42.png,98.png,2.0,0.0,0.328262,145.0,103.0,194.0,134.0,10.77,12.0,10.25,Minimal,Experimental estimate - requires validation
+42.png,98.png,3.0,0.0,0.289747,97.0,243.0,117.0,296.0,12.166,12.0,-1.38,No narrowing estimate,Candidate diameter exceeds reference
+43.png,100.png,1.0,0.0,0.256033,259.0,138.0,319.0,181.0,12.0,6.0,-100.0,No narrowing estimate,Candidate diameter exceeds reference
+44.png,104.png,1.0,0.0,0.712991,159.0,87.0,237.0,129.0,12.649,17.889,29.29,Mild,Experimental estimate - requires validation
+45.png,106.png,1.0,0.0,0.297205,245.0,166.0,314.0,188.0,10.0,13.708,27.05,Mild,Experimental estimate - requires validation
+46.png,108.png,1.0,0.0,0.644875,316.0,251.0,343.0,338.0,8.0,8.715,8.2,Minimal,Experimental estimate - requires validation
+46.png,108.png,2.0,0.0,0.419306,271.0,153.0,313.0,197.0,10.0,10.198,1.94,Minimal,Experimental estimate - requires validation
+47.png,110.png,1.0,0.0,0.516105,240.0,196.0,292.0,237.0,12.166,10.0,-21.66,No narrowing estimate,Candidate diameter exceeds reference
+47.png,110.png,2.0,0.0,0.381291,199.0,174.0,247.0,211.0,12.166,11.662,-4.32,No narrowing estimate,Candidate diameter exceeds reference
+47.png,110.png,3.0,0.0,0.33553,199.0,173.0,292.0,240.0,12.0,11.662,-2.9,No narrowing estimate,Candidate diameter exceeds reference
+48.png,112.png,1.0,0.0,0.714189,185.0,253.0,224.0,380.0,14.0,12.649,-10.68,No narrowing estimate,Candidate diameter exceeds reference
+48.png,112.png,2.0,0.0,0.611093,206.0,165.0,262.0,225.0,14.491,16.0,9.43,Minimal,Experimental estimate - requires validation
+49.png,114.png,1.0,0.0,0.268898,148.0,292.0,230.0,314.0,,,,Not measurable,Branch junction - manual review
+49.png,114.png,2.0,0.0,0.260207,68.0,199.0,130.0,250.0,14.142,15.232,7.15,Minimal,Experimental estimate - requires validation
+50.png,116.png,1.0,0.0,0.345127,106.0,234.0,138.0,264.0,,,,Not measurable,Insufficient candidate centerline
+51.png,118.png,1.0,0.0,0.463144,248.0,214.0,290.0,265.0,,,,Not measurable,Branch junction - manual review
+52.png,120.png,1.0,0.0,0.816137,166.0,86.0,285.0,151.0,,,,Not measurable,Branch junction - manual review
+52.png,120.png,2.0,0.0,0.307188,290.0,191.0,299.0,245.0,6.0,8.0,25.0,Mild,Experimental estimate - requires validation
+53.png,122.png,1.0,0.0,0.422888,157.0,262.0,178.0,309.0,8.0,10.0,20.0,Minimal,Experimental estimate - requires validation
+53.png,122.png,2.0,0.0,0.289044,159.0,189.0,193.0,209.0,8.246,10.0,17.54,Minimal,Experimental estimate - requires validation
+54.png,124.png,1.0,0.0,0.656021,137.0,135.0,210.0,166.0,,,,Not measurable,Branch junction - manual review
+54.png,124.png,2.0,0.0,0.548305,174.0,216.0,241.0,321.0,,,,Not measurable,Branch junction - manual review
+54.png,124.png,3.0,0.0,0.358184,145.0,165.0,171.0,199.0,11.657,14.0,16.74,Minimal,Experimental estimate - requires validation
+55.png,128.png,1.0,0.0,0.689854,263.0,99.0,337.0,208.0,11.662,11.662,0.0,Minimal,Experimental estimate - requires validation
+55.png,128.png,2.0,0.0,0.381376,376.0,164.0,417.0,212.0,10.0,10.198,1.94,Minimal,Experimental estimate - requires validation
+56.png,130.png,1.0,0.0,0.515681,150.0,189.0,191.0,321.0,16.0,18.0,11.11,Minimal,Experimental estimate - requires validation
+58.png,134.png,1.0,0.0,0.267735,292.0,267.0,340.0,306.0,11.314,12.0,5.72,Minimal,Experimental estimate - requires validation
+59.png,136.png,1.0,0.0,0.695096,102.0,161.0,152.0,272.0,8.944,10.77,16.95,Minimal,Experimental estimate - requires validation
+59.png,136.png,2.0,0.0,0.377493,177.0,309.0,256.0,340.0,,,,Not measurable,Branch junction - manual review
+60.png,138.png,1.0,0.0,0.653587,124.0,163.0,176.0,224.0,,,,Not measurable,Branch junction - manual review
+60.png,138.png,2.0,0.0,0.289508,127.0,253.0,247.0,346.0,,,,Not measurable,Branch junction - manual review
+60.png,138.png,3.0,0.0,0.278809,170.0,317.0,226.0,345.0,8.944,8.0,-11.8,No narrowing estimate,Candidate diameter exceeds reference
+60.png,138.png,4.0,0.0,0.257646,122.0,163.0,254.0,350.0,,,,Not measurable,Branch junction - manual review
+61.png,140.png,1.0,0.0,0.360631,89.0,167.0,148.0,309.0,10.0,10.0,0.0,Minimal,Experimental estimate - requires validation
+62.png,142.png,1.0,0.0,0.498125,196.0,34.0,258.0,52.0,,,,Not measurable,Branch junction - manual review
+62.png,142.png,2.0,0.0,0.330853,100.0,146.0,128.0,215.0,,,,Not measurable,Insufficient candidate centerline
+63.png,144.png,1.0,0.0,0.305713,39.0,206.0,143.0,307.0,10.0,11.662,14.25,Minimal,Experimental estimate - requires validation
+64.png,146.png,1.0,0.0,0.25697,267.0,9.0,334.0,35.0,,,,Not measurable,Insufficient candidate centerline
+65.png,148.png,1.0,0.0,0.672317,242.0,195.0,329.0,253.0,,,,Not measurable,Branch junction - manual review
+65.png,148.png,2.0,0.0,0.583422,210.0,152.0,248.0,206.0,14.56,8.944,-62.79,No narrowing estimate,Candidate diameter exceeds reference
+66.png,152.png,1.0,0.0,0.738032,51.0,146.0,94.0,285.0,,,,Not measurable,Insufficient candidate centerline
+67.png,154.png,1.0,0.0,0.65452,151.0,99.0,235.0,164.0,16.971,15.232,-11.42,No narrowing estimate,Candidate diameter exceeds reference
+68.png,156.png,1.0,0.0,0.663557,99.0,155.0,174.0,222.0,16.0,15.62,-2.43,No narrowing estimate,Candidate diameter exceeds reference
+69.png,158.png,1.0,0.0,0.462465,219.0,134.0,275.0,162.0,12.649,13.416,5.72,Minimal,Experimental estimate - requires validation
+70.png,160.png,1.0,0.0,0.434804,191.0,93.0,233.0,152.0,,,,Not measurable,Branch junction - manual review
+71.png,162.png,1.0,0.0,0.447359,149.0,203.0,214.0,257.0,,,,Not measurable,Branch junction - manual review
+71.png,162.png,2.0,0.0,0.417223,165.0,207.0,211.0,244.0,,,,Not measurable,Branch junction - manual review
+72.png,164.png,1.0,0.0,0.657352,171.0,172.0,218.0,201.0,10.0,11.314,11.61,Minimal,Experimental estimate - requires validation
+72.png,164.png,2.0,0.0,0.393762,190.0,108.0,263.0,142.0,,,,Not measurable,Branch junction - manual review
+73.png,166.png,1.0,0.0,0.728824,181.0,63.0,274.0,143.0,,,,Not measurable,Branch junction - manual review
+73.png,166.png,2.0,0.0,0.462284,187.0,64.0,243.0,96.0,,,,Not measurable,Branch junction - manual review
+73.png,166.png,3.0,0.0,0.353677,242.0,97.0,273.0,143.0,8.944,6.0,-49.07,No narrowing estimate,Candidate diameter exceeds reference
+74.png,168.png,1.0,0.0,0.409096,109.0,210.0,164.0,242.0,,,,Not measurable,Branch junction - manual review
+75.png,170.png,1.0,0.0,0.279103,282.0,260.0,323.0,285.0,10.0,10.0,0.0,Minimal,Experimental estimate - requires validation
+76.png,172.png,1.0,0.0,0.444174,156.0,294.0,296.0,316.0,,,,Not measurable,Branch junction - manual review
+76.png,172.png,2.0,0.0,0.272985,67.0,210.0,98.0,291.0,13.111,16.0,18.05,Minimal,Experimental estimate - requires validation
+77.png,176.png,1.0,0.0,0.448482,149.0,322.0,179.0,367.0,10.0,10.0,0.0,Minimal,Experimental estimate - requires validation
+77.png,176.png,2.0,0.0,0.265278,142.0,322.0,180.0,395.0,8.246,8.246,0.0,Minimal,Experimental estimate - requires validation
+78.png,178.png,1.0,0.0,0.379683,180.0,157.0,274.0,179.0,8.246,10.0,17.54,Minimal,Experimental estimate - requires validation
+78.png,178.png,2.0,0.0,0.329888,235.0,157.0,276.0,179.0,,,,Not measurable,Insufficient candidate centerline
+79.png,180.png,1.0,0.0,0.458047,114.0,138.0,164.0,170.0,10.77,11.662,7.65,Minimal,Experimental estimate - requires validation
+79.png,180.png,2.0,0.0,0.424237,124.0,79.0,220.0,119.0,8.944,12.0,25.46,Mild,Experimental estimate - requires validation
+80.png,182.png,1.0,0.0,0.478287,174.0,112.0,270.0,219.0,8.366,10.0,16.34,Minimal,Experimental estimate - requires validation
+81.png,184.png,1.0,0.0,0.347612,263.0,147.0,299.0,202.0,,,,Not measurable,Branch junction - manual review
+82.png,186.png,1.0,0.0,0.742533,193.0,95.0,273.0,164.0,10.77,10.0,-7.7,No narrowing estimate,Candidate diameter exceeds reference
+82.png,186.png,2.0,0.0,0.582556,206.0,224.0,259.0,296.0,8.944,12.0,25.46,Mild,Experimental estimate - requires validation
+83.png,188.png,1.0,0.0,0.759954,111.0,152.0,153.0,267.0,10.77,12.0,10.25,Minimal,Experimental estimate - requires validation
+83.png,188.png,2.0,0.0,0.452545,101.0,111.0,144.0,135.0,10.0,11.662,14.25,Minimal,Experimental estimate - requires validation
+84.png,190.png,1.0,0.0,0.485732,156.0,126.0,223.0,262.0,,,,Not measurable,Branch junction - manual review
+84.png,190.png,2.0,0.0,0.389024,171.0,63.0,235.0,93.0,12.0,16.125,25.58,Mild,Experimental estimate - requires validation
+85.png,192.png,1.0,0.0,0.49753,162.0,87.0,262.0,190.0,,,,Not measurable,Branch junction - manual review
+86.png,194.png,1.0,0.0,0.439095,76.0,113.0,126.0,164.0,,,,Not measurable,Branch junction - manual review
+86.png,194.png,2.0,0.0,0.362026,225.0,142.0,274.0,295.0,,,,Not measurable,Branch junction - manual review
+86.png,194.png,3.0,0.0,0.2616,318.0,149.0,368.0,203.0,,,,Not measurable,Insufficient candidate centerline
+87.png,196.png,1.0,0.0,0.453845,134.0,160.0,203.0,226.0,12.649,14.422,12.29,Minimal,Experimental estimate - requires validation
+87.png,196.png,2.0,0.0,0.398896,117.0,158.0,204.0,293.0,14.896,18.0,17.25,Minimal,Experimental estimate - requires validation
+88.png,200.png,1.0,0.0,0.679292,269.0,141.0,348.0,313.0,8.485,7.211,-17.67,No narrowing estimate,Candidate diameter exceeds reference
+89.png,202.png,1.0,0.0,0.660153,168.0,117.0,265.0,244.0,,,,Not measurable,Branch junction - manual review
+89.png,202.png,2.0,0.0,0.654085,226.0,268.0,255.0,412.0,10.77,8.246,-30.61,No narrowing estimate,Candidate diameter exceeds reference
+90.png,204.png,1.0,0.0,0.646892,82.0,124.0,210.0,221.0,12.166,14.142,13.98,Minimal,Experimental estimate - requires validation
+90.png,204.png,2.0,0.0,0.408685,64.0,123.0,198.0,363.0,12.0,15.426,22.21,Minimal,Experimental estimate - requires validation
+90.png,204.png,3.0,0.0,0.400876,62.0,281.0,203.0,364.0,12.0,14.0,14.29,Minimal,Experimental estimate - requires validation
+90.png,204.png,4.0,0.0,0.372623,62.0,283.0,95.0,329.0,11.314,11.314,0.0,Minimal,Experimental estimate - requires validation
+92.png,208.png,1.0,0.0,0.56011,116.0,174.0,177.0,221.0,,,,Not measurable,Branch junction - manual review
+92.png,208.png,2.0,0.0,0.395102,174.0,223.0,273.0,348.0,8.485,12.0,29.29,Mild,Experimental estimate - requires validation
+92.png,208.png,3.0,0.0,0.322639,130.0,88.0,211.0,128.0,,,,Not measurable,Branch junction - manual review
+93.png,210.png,1.0,0.0,0.621505,153.0,208.0,206.0,266.0,,,,Not measurable,Branch junction - manual review
+93.png,210.png,2.0,0.0,0.486166,1.0,208.0,73.0,234.0,13.033,23.324,44.12,Mild,Experimental estimate - requires validation
+93.png,210.png,3.0,0.0,0.461476,124.0,111.0,142.0,149.0,,,,Not measurable,Branch junction - manual review
+93.png,210.png,4.0,0.0,0.310917,145.0,124.0,262.0,152.0,10.0,16.125,37.98,Mild,Experimental estimate - requires validation
+94.png,212.png,1.0,0.0,0.580355,138.0,225.0,208.0,399.0,10.0,10.77,7.15,Minimal,Experimental estimate - requires validation
+94.png,212.png,2.0,0.0,0.277654,199.0,121.0,246.0,209.0,8.246,8.944,7.8,Minimal,Experimental estimate - requires validation
+95.png,214.png,1.0,0.0,0.573781,227.0,366.0,250.0,459.0,10.0,10.198,1.94,Minimal,Experimental estimate - requires validation
+95.png,214.png,2.0,0.0,0.495238,170.0,188.0,239.0,311.0,,,,Not measurable,Branch junction - manual review
+96.png,216.png,1.0,0.0,0.665495,135.0,154.0,170.0,304.0,12.0,17.889,32.92,Mild,Experimental estimate - requires validation
+96.png,216.png,2.0,0.0,0.356362,152.0,91.0,230.0,135.0,14.0,19.698,28.93,Mild,Experimental estimate - requires validation
+96.png,216.png,3.0,0.0,0.258271,134.0,98.0,237.0,370.0,15.232,16.0,4.8,Minimal,Experimental estimate - requires validation
+97.png,218.png,1.0,0.0,0.498569,90.0,196.0,128.0,263.0,,,,Not measurable,Insufficient candidate centerline
+97.png,218.png,2.0,0.0,0.445668,167.0,171.0,270.0,200.0,,,,Not measurable,Branch junction - manual review
+97.png,218.png,3.0,0.0,0.250739,91.0,201.0,114.0,240.0,,,,Not measurable,Insufficient candidate centerline
+98.png,220.png,1.0,0.0,0.263603,330.0,144.0,365.0,208.0,11.662,14.0,16.7,Minimal,Experimental estimate - requires validation
+99.png,224.png,1.0,0.0,0.705467,210.0,61.0,267.0,142.0,,,,Not measurable,Branch junction - manual review
+99.png,224.png,2.0,0.0,0.542624,228.0,154.0,261.0,248.0,12.0,11.662,-2.9,No narrowing estimate,Candidate diameter exceeds reference
+100.png,226.png,1.0,0.0,0.681703,201.0,216.0,263.0,259.0,10.77,10.0,-7.7,No narrowing estimate,Candidate diameter exceeds reference
+101.png,228.png,1.0,0.0,0.725263,123.0,107.0,229.0,213.0,12.649,12.166,-3.98,No narrowing estimate,Candidate diameter exceeds reference
+102.png,230.png,1.0,0.0,0.33761,147.0,336.0,188.0,401.0,12.0,14.0,14.29,Minimal,Experimental estimate - requires validation
+102.png,230.png,2.0,0.0,0.317017,142.0,159.0,207.0,271.0,12.0,14.0,14.29,Minimal,Experimental estimate - requires validation
+103.png,232.png,1.0,0.0,0.761166,28.0,226.0,64.0,333.0,12.0,13.416,10.56,Minimal,Experimental estimate - requires validation
+104.png,234.png,1.0,0.0,0.625075,133.0,62.0,188.0,86.0,11.662,15.62,25.34,Mild,Experimental estimate - requires validation
+104.png,234.png,2.0,0.0,0.432735,125.0,201.0,156.0,277.0,8.0,10.0,20.0,Minimal,Experimental estimate - requires validation
+105.png,236.png,1.0,0.0,0.628271,42.0,140.0,187.0,279.0,11.662,8.246,-41.42,No narrowing estimate,Candidate diameter exceeds reference
+105.png,236.png,2.0,0.0,0.348469,39.0,178.0,141.0,331.0,10.77,8.0,-34.63,No narrowing estimate,Candidate diameter exceeds reference
+106.png,238.png,1.0,0.0,0.306906,297.0,253.0,322.0,325.0,8.246,8.246,0.0,Minimal,Experimental estimate - requires validation
+107.png,240.png,1.0,0.0,0.453559,190.0,267.0,234.0,359.0,,,,Not measurable,Branch junction - manual review
+107.png,240.png,2.0,0.0,0.41493,338.0,141.0,397.0,205.0,,,,Not measurable,Insufficient candidate centerline
+107.png,240.png,3.0,0.0,0.308262,204.0,367.0,238.0,436.0,13.708,14.0,2.08,Minimal,Experimental estimate - requires validation
+107.png,240.png,4.0,0.0,0.303557,137.0,216.0,232.0,361.0,,,,Not measurable,Branch junction - manual review
+107.png,240.png,5.0,0.0,0.262636,261.0,463.0,457.0,496.0,12.0,10.0,-20.0,No narrowing estimate,Candidate diameter exceeds reference
+108.png,242.png,1.0,0.0,0.357047,116.0,141.0,214.0,203.0,,,,Not measurable,Branch junction - manual review
+108.png,242.png,2.0,0.0,0.326738,103.0,100.0,168.0,139.0,,,,Not measurable,Branch junction - manual review
+110.png,248.png,1.0,0.0,0.414777,117.0,138.0,151.0,261.0,12.166,14.142,13.98,Minimal,Experimental estimate - requires validation
+111.png,252.png,1.0,0.0,0.309244,89.0,169.0,170.0,308.0,,,,Not measurable,Branch junction - manual review
+112.png,254.png,1.0,0.0,0.482012,287.0,89.0,339.0,162.0,,,,Not measurable,Branch junction - manual review
+113.png,258.png,1.0,0.0,0.312582,284.0,161.0,398.0,273.0,11.314,14.896,24.05,Minimal,Experimental estimate - requires validation
+114.png,262.png,1.0,0.0,0.640448,122.0,112.0,197.0,183.0,10.0,8.944,-11.8,No narrowing estimate,Candidate diameter exceeds reference
+114.png,262.png,2.0,0.0,0.513113,95.0,182.0,136.0,310.0,11.314,14.0,19.19,Minimal,Experimental estimate - requires validation
+114.png,262.png,3.0,0.0,0.46406,96.0,109.0,217.0,321.0,11.488,9.472,-21.28,No narrowing estimate,Candidate diameter exceeds reference
+115.png,266.png,1.0,0.0,0.649517,196.0,157.0,338.0,240.0,,,,Not measurable,Branch junction - manual review
+115.png,266.png,2.0,0.0,0.254519,270.0,197.0,330.0,237.0,,,,Not measurable,Branch junction - manual review
+116.png,270.png,1.0,0.0,0.799825,152.0,250.0,188.0,341.0,12.0,14.0,14.29,Minimal,Experimental estimate - requires validation
+116.png,270.png,2.0,0.0,0.339632,178.0,150.0,235.0,246.0,16.0,12.806,-24.94,No narrowing estimate,Candidate diameter exceeds reference
+116.png,270.png,3.0,0.0,0.30661,206.0,284.0,250.0,329.0,,,,Not measurable,Branch junction - manual review
+117.png,274.png,1.0,0.0,0.488575,25.0,196.0,111.0,321.0,11.662,13.416,13.08,Minimal,Experimental estimate - requires validation
+117.png,274.png,2.0,0.0,0.298624,25.0,260.0,51.0,319.0,10.77,12.806,15.9,Minimal,Experimental estimate - requires validation
+119.png,282.png,1.0,0.0,0.266841,69.0,136.0,87.0,177.0,,,,Not measurable,Insufficient candidate centerline
+120.png,286.png,1.0,0.0,0.569825,224.0,188.0,267.0,247.0,,,,Not measurable,Branch junction - manual review
+121.png,290.png,1.0,0.0,0.305955,132.0,237.0,169.0,257.0,10.0,10.0,0.0,Minimal,Experimental estimate - requires validation
+122.png,294.png,1.0,0.0,0.332925,133.0,127.0,201.0,170.0,12.0,13.416,10.56,Minimal,Experimental estimate - requires validation
+122.png,294.png,2.0,0.0,0.320446,70.0,126.0,195.0,361.0,12.166,12.0,-1.38,No narrowing estimate,Candidate diameter exceeds reference
+122.png,294.png,3.0,0.0,0.27169,71.0,186.0,156.0,388.0,12.166,12.649,3.82,Minimal,Experimental estimate - requires validation
+124.png,,,,,,,,,,,,Not measurable,No matching syntax image
+125.png,,,,,,,,,,,,Not measurable,No matching syntax image
+126.png,,,,,,,,,,,,Not measurable,No matching syntax image
+127.png,,,,,,,,,,,,Not measurable,No matching syntax image
+128.png,,,,,,,,,,,,Not measurable,No matching syntax image
+129.png,,,,,,,,,,,,Not measurable,No matching syntax image
+130.png,,,,,,,,,,,,Not measurable,No matching syntax image
+131.png,,,,,,,,,,,,Not measurable,No matching syntax image
+132.png,,,,,,,,,,,,Not measurable,No matching syntax image
+133.png,,,,,,,,,,,,Not measurable,No matching syntax image
+136.png,,,,,,,,,,,,Not measurable,No matching syntax image
+137.png,,,,,,,,,,,,Not measurable,No matching syntax image
+138.png,,,,,,,,,,,,Not measurable,No matching syntax image
+139.png,,,,,,,,,,,,Not measurable,No matching syntax image
+140.png,,,,,,,,,,,,Not measurable,No matching syntax image
+142.png,,,,,,,,,,,,Not measurable,No matching syntax image
+143.png,,,,,,,,,,,,Not measurable,No matching syntax image
+144.png,,,,,,,,,,,,Not measurable,No matching syntax image
+145.png,,,,,,,,,,,,Not measurable,No matching syntax image
+146.png,,,,,,,,,,,,Not measurable,No matching syntax image
+147.png,,,,,,,,,,,,Not measurable,No matching syntax image
+148.png,,,,,,,,,,,,Not measurable,No matching syntax image
+149.png,,,,,,,,,,,,Not measurable,No matching syntax image
+150.png,,,,,,,,,,,,Not measurable,No matching syntax image
+151.png,,,,,,,,,,,,Not measurable,No matching syntax image
+152.png,,,,,,,,,,,,Not measurable,No matching syntax image
+153.png,,,,,,,,,,,,Not measurable,No matching syntax image
+154.png,,,,,,,,,,,,Not measurable,No matching syntax image
+155.png,,,,,,,,,,,,Not measurable,No matching syntax image
+156.png,,,,,,,,,,,,Not measurable,No matching syntax image
+157.png,,,,,,,,,,,,Not measurable,No matching syntax image
+159.png,,,,,,,,,,,,Not measurable,No matching syntax image
+160.png,,,,,,,,,,,,Not measurable,No matching syntax image
+161.png,,,,,,,,,,,,Not measurable,No matching syntax image
+163.png,,,,,,,,,,,,Not measurable,No matching syntax image
+164.png,,,,,,,,,,,,Not measurable,No matching syntax image
+165.png,,,,,,,,,,,,Not measurable,No matching syntax image
+166.png,,,,,,,,,,,,Not measurable,No matching syntax image
+168.png,,,,,,,,,,,,Not measurable,No matching syntax image
+169.png,,,,,,,,,,,,Not measurable,No matching syntax image
+170.png,,,,,,,,,,,,Not measurable,No matching syntax image
+173.png,,,,,,,,,,,,Not measurable,No matching syntax image
+174.png,,,,,,,,,,,,Not measurable,No matching syntax image
+175.png,,,,,,,,,,,,Not measurable,No matching syntax image
+176.png,,,,,,,,,,,,Not measurable,No matching syntax image
+177.png,,,,,,,,,,,,Not measurable,No matching syntax image
+178.png,,,,,,,,,,,,Not measurable,No matching syntax image
+179.png,,,,,,,,,,,,Not measurable,No matching syntax image
+180.png,,,,,,,,,,,,Not measurable,No matching syntax image
+182.png,,,,,,,,,,,,Not measurable,No matching syntax image
+183.png,,,,,,,,,,,,Not measurable,No matching syntax image
+184.png,,,,,,,,,,,,Not measurable,No matching syntax image
+185.png,,,,,,,,,,,,Not measurable,No matching syntax image
+186.png,,,,,,,,,,,,Not measurable,No matching syntax image
+187.png,,,,,,,,,,,,Not measurable,No matching syntax image
+188.png,,,,,,,,,,,,Not measurable,No matching syntax image
+189.png,,,,,,,,,,,,Not measurable,No matching syntax image
+190.png,,,,,,,,,,,,Not measurable,No matching syntax image
+191.png,,,,,,,,,,,,Not measurable,No matching syntax image
+192.png,,,,,,,,,,,,Not measurable,No matching syntax image
+194.png,,,,,,,,,,,,Not measurable,No matching syntax image
+195.png,,,,,,,,,,,,Not measurable,No matching syntax image
+196.png,,,,,,,,,,,,Not measurable,No matching syntax image
+197.png,,,,,,,,,,,,Not measurable,No matching syntax image
+198.png,,,,,,,,,,,,Not measurable,No matching syntax image
+199.png,,,,,,,,,,,,Not measurable,No matching syntax image
+200.png,,,,,,,,,,,,Not measurable,No matching syntax image
+201.png,,,,,,,,,,,,Not measurable,No matching syntax image
+203.png,,,,,,,,,,,,Not measurable,No matching syntax image
+204.png,,,,,,,,,,,,Not measurable,No matching syntax image
+205.png,,,,,,,,,,,,Not measurable,No matching syntax image
+206.png,,,,,,,,,,,,Not measurable,No matching syntax image
+207.png,,,,,,,,,,,,Not measurable,No matching syntax image
+208.png,,,,,,,,,,,,Not measurable,No matching syntax image
+209.png,,,,,,,,,,,,Not measurable,No matching syntax image
+210.png,,,,,,,,,,,,Not measurable,No matching syntax image
+211.png,,,,,,,,,,,,Not measurable,No matching syntax image
+212.png,,,,,,,,,,,,Not measurable,No matching syntax image
+213.png,,,,,,,,,,,,Not measurable,No matching syntax image
+214.png,,,,,,,,,,,,Not measurable,No matching syntax image
+215.png,,,,,,,,,,,,Not measurable,No matching syntax image
+216.png,,,,,,,,,,,,Not measurable,No matching syntax image
+217.png,,,,,,,,,,,,Not measurable,No matching syntax image
+218.png,,,,,,,,,,,,Not measurable,No matching syntax image
+219.png,,,,,,,,,,,,Not measurable,No matching syntax image
+220.png,,,,,,,,,,,,Not measurable,No matching syntax image
+221.png,,,,,,,,,,,,Not measurable,No matching syntax image
+222.png,,,,,,,,,,,,Not measurable,No matching syntax image
+223.png,,,,,,,,,,,,Not measurable,No matching syntax image
+224.png,,,,,,,,,,,,Not measurable,No matching syntax image
+225.png,,,,,,,,,,,,Not measurable,No matching syntax image
+226.png,,,,,,,,,,,,Not measurable,No matching syntax image
+227.png,,,,,,,,,,,,Not measurable,No matching syntax image
+228.png,,,,,,,,,,,,Not measurable,No matching syntax image
+229.png,,,,,,,,,,,,Not measurable,No matching syntax image
+230.png,,,,,,,,,,,,Not measurable,No matching syntax image
+231.png,,,,,,,,,,,,Not measurable,No matching syntax image
+232.png,,,,,,,,,,,,Not measurable,No matching syntax image
+234.png,,,,,,,,,,,,Not measurable,No matching syntax image
+235.png,,,,,,,,,,,,Not measurable,No matching syntax image
+236.png,,,,,,,,,,,,Not measurable,No matching syntax image
+237.png,,,,,,,,,,,,Not measurable,No matching syntax image
+238.png,,,,,,,,,,,,Not measurable,No matching syntax image
+239.png,,,,,,,,,,,,Not measurable,No matching syntax image
+240.png,,,,,,,,,,,,Not measurable,No matching syntax image
+241.png,,,,,,,,,,,,Not measurable,No matching syntax image
+242.png,,,,,,,,,,,,Not measurable,No matching syntax image
+243.png,,,,,,,,,,,,Not measurable,No matching syntax image
+244.png,,,,,,,,,,,,Not measurable,No matching syntax image
+245.png,,,,,,,,,,,,Not measurable,No matching syntax image
+246.png,,,,,,,,,,,,Not measurable,No matching syntax image
+247.png,,,,,,,,,,,,Not measurable,No matching syntax image
+248.png,,,,,,,,,,,,Not measurable,No matching syntax image
+249.png,,,,,,,,,,,,Not measurable,No matching syntax image
+250.png,,,,,,,,,,,,Not measurable,No matching syntax image
+253.png,,,,,,,,,,,,Not measurable,No matching syntax image
+255.png,,,,,,,,,,,,Not measurable,No matching syntax image
+256.png,,,,,,,,,,,,Not measurable,No matching syntax image
+258.png,,,,,,,,,,,,Not measurable,No matching syntax image
+259.png,,,,,,,,,,,,Not measurable,No matching syntax image
+260.png,,,,,,,,,,,,Not measurable,No matching syntax image
+261.png,,,,,,,,,,,,Not measurable,No matching syntax image
+262.png,,,,,,,,,,,,Not measurable,No matching syntax image
+263.png,,,,,,,,,,,,Not measurable,No matching syntax image
+264.png,,,,,,,,,,,,Not measurable,No matching syntax image
+265.png,,,,,,,,,,,,Not measurable,No matching syntax image
+266.png,,,,,,,,,,,,Not measurable,No matching syntax image
+268.png,,,,,,,,,,,,Not measurable,No matching syntax image
+269.png,,,,,,,,,,,,Not measurable,No matching syntax image
+270.png,,,,,,,,,,,,Not measurable,No matching syntax image
+271.png,,,,,,,,,,,,Not measurable,No matching syntax image
+272.png,,,,,,,,,,,,Not measurable,No matching syntax image
+273.png,,,,,,,,,,,,Not measurable,No matching syntax image
+275.png,,,,,,,,,,,,Not measurable,No matching syntax image
+276.png,,,,,,,,,,,,Not measurable,No matching syntax image
+277.png,,,,,,,,,,,,Not measurable,No matching syntax image
+278.png,,,,,,,,,,,,Not measurable,No matching syntax image
+279.png,,,,,,,,,,,,Not measurable,No matching syntax image
+280.png,,,,,,,,,,,,Not measurable,No matching syntax image
+281.png,,,,,,,,,,,,Not measurable,No matching syntax image
+282.png,,,,,,,,,,,,Not measurable,No matching syntax image
+284.png,,,,,,,,,,,,Not measurable,No matching syntax image
+285.png,,,,,,,,,,,,Not measurable,No matching syntax image
+286.png,,,,,,,,,,,,Not measurable,No matching syntax image
+287.png,,,,,,,,,,,,Not measurable,No matching syntax image
+288.png,,,,,,,,,,,,Not measurable,No matching syntax image
+289.png,,,,,,,,,,,,Not measurable,No matching syntax image
+290.png,,,,,,,,,,,,Not measurable,No matching syntax image
+291.png,,,,,,,,,,,,Not measurable,No matching syntax image
+292.png,,,,,,,,,,,,Not measurable,No matching syntax image
+293.png,,,,,,,,,,,,Not measurable,No matching syntax image
+294.png,,,,,,,,,,,,Not measurable,No matching syntax image
+295.png,,,,,,,,,,,,Not measurable,No matching syntax image
+296.png,,,,,,,,,,,,Not measurable,No matching syntax image
+297.png,,,,,,,,,,,,Not measurable,No matching syntax image
+298.png,,,,,,,,,,,,Not measurable,No matching syntax image
+300.png,,,,,,,,,,,,Not measurable,No matching syntax image
